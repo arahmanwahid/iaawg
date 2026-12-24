@@ -7,7 +7,7 @@ import httpx
 from collections import defaultdict
 from crawler.scraper import BaseScraper, ContentExtractor
 from content.generator import get_llm_provider
-from content.templates.prompts import SYSTEM_INSTRUCTION, PAGE_PROMPTS, PRODUCT_INDIVIDUAL_PROMPT, PRODUCT_CATALOG_PROMPT
+from content.templates.prompts import SYSTEM_INSTRUCTION, PAGE_PROMPTS, PRODUCT_INDIVIDUAL_PROMPT, PRODUCT_CATALOG_PROMPT, PRODUK_INDEX_PROMPT
 from wordpress.client import WordPressClient
 from wordpress.page_builder import PageBuilder
 from config.settings import get_max_products
@@ -104,6 +104,27 @@ def _generate_with_json_retry(
             )
 
     return {}, total_p, total_c
+
+
+def _produk_index_intro(brand_display: str, products: list, provider_chain_str: str) -> dict:
+    """
+    Title and intro of the /produk/ page, written from the products on it (one short
+    LLM call). When every provider fails, a plain sentence with the product names.
+    """
+    lines = "\n".join(f"- {p.get('name', '')}: {p.get('tagline', '')}" for p in products)
+    data, _, _ = _generate_with_json_retry(
+        prompt=PRODUK_INDEX_PROMPT.format(brand_name=brand_display, products=lines),
+        system_instruction=SYSTEM_INSTRUCTION,
+        provider_chain_str=provider_chain_str,
+        label="pengantar halaman produk",
+    )
+    names = ", ".join(p.get("name", "") for p in products if p.get("name"))
+    title = data.get("intro_page_title") or f"Produk {brand_display} Indonesia"
+    return {
+        "title":                  title,
+        "intro_page_title":       title,
+        "intro_page_description": data.get("intro_page_description") or f"{names}.",
+    }
 
 
 async def run_pipeline(
@@ -455,9 +476,8 @@ async def run_pipeline(
 
             if generated_products_data:
                 produk_index_data = {
-                    "title":                  "Produk & Solusi Kami",
-                    "intro_page_title":       "Produk & Solusi Kami",
-                    "intro_page_description": f"Berikut adalah produk-produk unggulan dari {brand_display}.",
+                    **await asyncio.to_thread(_produk_index_intro, brand_display,
+                                              generated_products_data, llm_provider or "openai"),
                     "products_list":          generated_products_data,
                     "seo_keywords":           ["produk", brand.lower()],
                     "_brand_name":            brand_display,
@@ -529,9 +549,8 @@ async def run_pipeline(
 
             if generated_products_data:
                 produk_index_data = {
-                    "title":                  "Produk & Solusi Kami",
-                    "intro_page_title":       "Produk & Solusi Kami",
-                    "intro_page_description": f"Berikut adalah produk-produk unggulan dari {brand_display}.",
+                    **await asyncio.to_thread(_produk_index_intro, brand_display,
+                                              generated_products_data, llm_provider or "openai"),
                     "products_list":          generated_products_data,
                     "seo_keywords":           ["produk", brand.lower()],
                     "_brand_name":            brand_display,

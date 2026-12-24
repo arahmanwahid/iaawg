@@ -60,7 +60,12 @@ not merged):
   of 8 borderline ones Akamai and Sumo Logic get the slide, Veeam, Commvault, Elastic,
   Keysight, VIGI and Tapo do not. Old output without the field gets no slide. Not run on a
   WordPress yet (part 5).
-- [ ] 2. Prompts: remove the examples that get copied
+- [x] 2. Prompts: remove the examples that get copied. Also a rule that facts come only from
+  the source, and the fixed `/produk/` intro is now written from the products (one short
+  LLM call). Old and new prompts on the same 10 brands (home, solusi, contact): "Solusi
+  Industri & Bisnis" 10 to 0, five-word runs shared with another brand 2.2% to 1.4%, no
+  number that is not in the source in either. The Solusi page is 15% shorter (257 words
+  instead of 304), with about the same number of solutions.
 - [ ] 3. Product pages: show `key_specs`, raise the source limit, FAQ only from the source
 - [ ] 4. SEO title, meta description and tagline; remove the base's Sample Page
 - [ ] 5. Full pilot run (three pilots) against c16

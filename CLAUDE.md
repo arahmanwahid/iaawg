@@ -173,6 +173,8 @@ The header nav in all four pages (`/`, `/blog`, `/settings`, `/profiles`) must b
 
 - All prompts output **raw JSON only** — no markdown triple-backtick fences. The system instruction explicitly forbids them. Parser will fail if fences are present.
 - Prompts use `{raw_data}`, `{brand_name}`, `{max_products}` as `str.format()` placeholders.
+- **No copyable example sentences.** Describe what a field must contain instead of giving a sample sentence: samples ended up word for word on the live sites ("Solusi Industri & Bisnis" on 55 of 91, "Berikut adalah produk-produk unggulan dari ..." on 62). `SYSTEM_INSTRUCTION` rules 6 and 7 allow only facts from the source and forbid copying the format's descriptions. Wrong examples ("SALAH: ...") are fine, they were not copied.
+- The intro of the `/produk/` page comes from `PRODUK_INDEX_PROMPT` (`_produk_index_intro()` in `main.py`): one short call after the products, with a plain list of product names when every provider fails.
 - `PRODUCT_CATALOG_PROMPT` deliberately omits `description/use_cases/why_choose/target_user` to save tokens — catalog cards only render `name/tagline/key_specs/key_features[:3]`.
 - CTA copy rules: brand is the subject/solution — never `"Hubungi [Brand]"`, never `"Kami"` as the brand voice. These rules are in `SYSTEM_INSTRUCTION` and enforced by prompt wording in each `PAGE_PROMPTS` entry.
 

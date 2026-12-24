@@ -7,8 +7,10 @@ ATURAN PENTING:
 1. Pertahankan istilah teknis Bahasa Inggris jika istilah tersebut lebih umum digunakan di industri IT Infrastructure dan Cybersecurity (contoh: "endpoint security", "cloud backup", "ransomware prevention", "firewall").
 2. Jangan lakukan copy-paste mentah-mentah dari data teks referensi. Olah kembali secara kreatif.
 3. Output HARUS selalu berupa valid JSON string dengan format yang diminta, tanpa markdown triple backticks (```json) di awal maupun akhir.
-4. Untuk field berupa teks panjang (seperti description, about_summary, why_choose), tulis dengan substansial — minimal 2 paragraf penuh, bukan 1-2 kalimat saja.
+4. Untuk field berupa teks panjang (seperti description, about_summary, why_choose), tulis dengan substansial — minimal 2 paragraf penuh, bukan 1-2 kalimat saja. Kalau data referensi terlalu tipis untuk itu, tulis lebih pendek; jangan mengisi dengan kalimat umum yang bisa berlaku untuk brand mana pun.
 5. FRAMING KONTEN: Konten informatif (deskripsi, fitur, solusi) ditulis dari sudut pandang brand — brand adalah subjeknya. Untuk CTA dan ajakan bertindak: jadikan brand sebagai SOLUSI yang ditawarkan, bukan pihak yang dihubungi. DILARANG: "bersama [Brand]", "Hubungi [Brand]", "Tim ahli [Brand] siap..." — karena mengimplikasikan pengunjung bisa menghubungi brand secara langsung.
+6. FAKTA HANYA DARI DATA REFERENSI. Jangan menulis jumlah atau nama pelanggan, angka performa, penghargaan, sertifikasi, kepatuhan regulasi, garansi, harga, layanan lokal, atau klaim "dipercaya oleh" yang tidak tertulis di data referensi.
+7. Teks di dalam format JSON adalah petunjuk isi, bukan kalimat untuk disalin. Tulis setiap judul dan kalimat dari produk dan masalah spesifik brand ini, sehingga tidak bisa dipakai untuk brand lain hanya dengan mengganti namanya.
 """
 
 PAGE_PROMPTS = {
@@ -23,7 +25,7 @@ Output JSON format wajib seperti ini:
   "hero_headline": "Headline banner utama yang kuat (maks 10 kata), WAJIB diawali '{brand_name} Indonesia:' lalu manfaat utamanya. Contoh: '{brand_name} Indonesia: Jaringan Aman untuk Bisnis Modern'",
   "hero_subheadline": "Sub-headline yang menjelaskan proposisi nilai utama brand secara ringkas dan persuasif (1-2 kalimat)",
   "cta_button_text": "Teks tombol ajakan bertindak yang actionable (contoh: 'Konsultasi Gratis Sekarang', 'Jadwalkan Demo', 'Pelajari Solusinya')",
-  "about_summary": "Paragraf profil brand: siapa mereka, masalah apa yang diselesaikan, dan mengapa mereka dipercaya. Tulis dalam 2 sampai 3 paragraf penuh dan natural, bukan poin-poin. WAJIB: sertakan frasa '{brand_name} Indonesia' secara natural minimal satu kali di dalam teks ini (contoh: '{brand_name} Indonesia telah dipercaya oleh...' atau '...solusi yang ditawarkan {brand_name} Indonesia mencakup...').",
+  "about_summary": "Paragraf profil brand: siapa mereka, masalah apa yang diselesaikan, produk atau teknologi apa yang dipakai, dan apa pembedanya menurut data referensi. Tulis dalam 2 sampai 3 paragraf penuh dan natural, bukan poin-poin. WAJIB: sertakan frasa '{brand_name} Indonesia' secara natural minimal satu kali di dalam teks ini.",
   "value_propositions": [
     {{
       "icon_label": "Kata kunci ikon (contoh: Security, Speed, Support)",
@@ -42,7 +44,7 @@ Output JSON format wajib seperti ini:
     }}
   ],
   "why_intro": "1 kalimat pengantar untuk section 'Mengapa {brand_name} Indonesia?' yang merangkum ketiga keunggulan di atas. Harus berbeda dari closing_statement.",
-  "closing_statement": "Kalimat penutup 1-2 kalimat menggunakan nama brand secara eksplisit (hindari 'Kami' yang ambigu). BENAR: 'Dengan [Brand], bisnis Anda siap menghadapi tantangan ini. Jadwalkan demo sekarang.' SALAH: 'Kami siap mendampingi Anda.' / 'Konsultasikan bersama [Brand].'",
+  "closing_statement": "Kalimat penutup 1-2 kalimat: sebut {brand_name} dan satu hasil konkret dari data referensi, lalu ajakan singkat untuk konsultasi atau demo. Jangan memakai 'Kami'. SALAH: 'Kami siap mendampingi Anda.' / 'Konsultasikan bersama [Brand].'",
   "seo_keywords": ["Wajib sertakan kombinasi nama brand diikuti kata Indonesia, contoh: '{brand_name} Indonesia'", "keyword2", "keyword3", "keyword4"],
   "brand_field": "Bidang utama brand, tulis SATU kata saja: 'network' (jaringan komputer: switch, router, WiFi, SD-WAN, monitoring jaringan), 'security' (keamanan siber: firewall, endpoint, identitas, deteksi ancaman, uji penetrasi), atau 'lainnya' (bidang selain itu: drone, CCTV, storage, server, memori, database, software desain, otomasi industri, dan sebagainya). Nilai dari produk utamanya, bukan dari fitur keamanan yang hanya disebut sebagai pelengkap."
 }}
@@ -57,8 +59,8 @@ Data Referensi:
 
 Output JSON format wajib seperti ini (array products_list berisi setiap produk sebagai objek terpisah):
 {{
-  "intro_page_title": "Produk & Solusi Kami",
-  "intro_page_description": "Deskripsi pengantar portofolio produk brand ini dalam 2-3 kalimat yang meyakinkan",
+  "intro_page_title": "Judul H1 halaman daftar produk (maks 8 kata): sebut '{brand_name} Indonesia' dan jenis produknya",
+  "intro_page_description": "Pengantar 2-3 kalimat: jenis produk apa saja yang ada dan kebutuhan apa yang dijawab masing-masing",
   "featured_label": "Label badge singkat (1-3 kata) yang mencerminkan cara brand ini menyebut produk-produk andalan mereka. Derivasi dari konten website brand, bukan terjemahan generik. Contoh: 'Produk Unggulan', 'Solusi Andalan', 'Platform Utama', 'Lini Produk', 'Solusi Inti'.",
   "products_list": [
     {{
@@ -116,17 +118,17 @@ Data Referensi:
 
 Output JSON format wajib seperti ini:
 {{
-  "title": "Solusi Industri & Bisnis",
-  "section_heading": "Judul singkat yang mendeskripsikan bagaimana brand ini membantu bisnis (maks 8 kata, gunakan nama brand secara eksplisit, tanpa kata 'Kami'. BENAR: 'Bagaimana Cisco Mentransformasi Bisnis Anda?' SALAH: 'Bagaimana Kami Membantu Bisnis Anda?')",
+  "title": "Judul H1 halaman Solusi (maks 8 kata): sebut '{brand_name} Indonesia' dan bidang masalah yang diselesaikannya",
+  "section_heading": "Judul section daftar solusi (maks 8 kata): hasil utama yang didapat pengguna dari {brand_name}, bukan kalimat tanya, tanpa kata 'Kami', dan berbeda dari title",
   "intro": "Paragraf pengantar yang menjelaskan bagaimana brand ini membantu mengatasi tantangan bisnis nyata (2-3 kalimat)",
   "solutions_list": [
     {{
-      "target": "Target Solusi (contoh: Sektor Perbankan & Keuangan, Proteksi Data Kritis)",
+      "target": "Industri, tim, atau kebutuhan spesifik yang disebut di data referensi (maks 6 kata)",
       "benefit": "Penjelasan konkret implementasi dan manfaat solusi untuk target ini dalam 2-3 kalimat"
     }}
   ],
-  "cta_headline": "Headline CTA kuat, brand sebagai solusi (maks 10 kata). BENAR: 'Tingkatkan Performa Bisnis Anda Sekarang'. SALAH: 'Hubungi [Brand] Sekarang'.",
-  "cta_subheadline": "Sub-kalimat 1 kalimat — brand sebagai solusi, BUKAN pihak yang dihubungi. BENAR: 'Temukan bagaimana [Brand] membantu bisnis Anda beroperasi lebih efisien.' SALAH: 'Konsultasikan bersama [Brand]...'",
+  "cta_headline": "Headline CTA (maks 10 kata): ajakan yang menyebut hasil spesifik dari solusi brand ini. SALAH: 'Hubungi [Brand] Sekarang'.",
+  "cta_subheadline": "1 kalimat pendukung headline CTA: apa yang akan dibahas atau dilihat pengunjung saat konsultasi atau demo {brand_name}. Brand adalah solusinya, BUKAN pihak yang dihubungi. SALAH: 'Konsultasikan bersama [Brand]...'",
   "cta_button_text": "Teks tombol netral dan actionable, maks 5 kata (contoh: 'Jadwalkan Demo Gratis', 'Konsultasi Sekarang')",
   "seo_keywords": ["keyword1", "keyword2"]
 }}
@@ -141,12 +143,29 @@ Data Referensi Brand:
 
 Output JSON format wajib seperti ini:
 {{
-  "title": "Judul halaman kontak yang mengundang pengunjung untuk terhubung (contoh: 'Hubungi Tim Ahli Kami', 'Mulai Konsultasi Anda', 'Terhubung dengan Kami') — jangan gunakan judul generik",
+  "title": "Judul H1 halaman kontak (maks 7 kata): ajakan konsultasi yang menyebut {brand_name} atau kebutuhan utama yang diselesaikannya",
   "headline": "Sub-judul persuasif 1 kalimat seputar manfaat berkonsultasi terkait solusi {brand_name} yang spesifik (maks 12 kata, gunakan nama brand secara natural)",
-  "cta_text": "Paragraf ajakan 1-2 kalimat seputar konsultasi solusi {brand_name} — gunakan 'kami' sebagai pihak kontak, bukan nama brand. BENAR: 'Konsultasikan kebutuhan Anda bersama kami untuk solusi {brand_name} terbaik.' SALAH: 'Konsultasikan langsung dengan {brand_name}...'"
+  "cta_text": "Paragraf ajakan 1-2 kalimat seputar konsultasi solusi {brand_name} — sebut hal konkret yang bisa ditanyakan (diambil dari data referensi), dan gunakan 'kami' sebagai pihak kontak, bukan nama brand. SALAH: 'Konsultasikan langsung dengan {brand_name}...'"
 }}
 """
 }
+
+# =============================================================================
+# Pengantar halaman /produk/ saat produknya dibuat satu per satu dari URL (Individual
+# dan Catalog Mode). Dulu teks tetap "Berikut adalah produk-produk unggulan dari
+# <Brand>.", yang sama di 62 dari 91 situs.
+# =============================================================================
+
+PRODUK_INDEX_PROMPT = """
+Berikut daftar produk {brand_name} yang tampil sebagai kartu di halaman 'Produk':
+{products}
+
+Buat teks pengantar halaman itu. Output JSON format wajib seperti ini:
+{{
+  "intro_page_title": "Judul H1 halaman (maks 8 kata): sebut '{brand_name} Indonesia' dan jenis produk di daftar ini",
+  "intro_page_description": "Pengantar 2-3 kalimat: kebutuhan apa yang dijawab produk-produk ini dan bagaimana pembaca memilih di antaranya. Hanya dari daftar di atas; jangan mengulang tagline kata demi kata"
+}}
+"""
 
 # =============================================================================
 # Prompt khusus untuk menghasilkan SATU produk dari URL produk tersendiri
