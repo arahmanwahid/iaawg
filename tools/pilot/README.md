@@ -15,7 +15,11 @@ WordPress credentials, the database snapshot, run reports and screenshots.
 2. Application passwords on a local site: add `define('WP_ENVIRONMENT_TYPE', 'local');` to
    `wp-config.php`. Permalinks: "Post name".
 3. Theme Astra. Plugins, all active: Elementor, ElementsKit Lite (with its Header Footer
-   module on), Smart Slider 3, Contact Form 7, and the four plugins in `wordpress-plugins/`.
+   module on), Smart Slider 3, Contact Form 7, All in One SEO (the live sites run it next to
+   Yoast), and the four plugins in `wordpress-plugins/`. Set the tagline to the base site's
+   "STP iLogo Indonesia". Add `define('AUTOMATIC_UPDATER_DISABLED', true);` to
+   `wp-config.php`: after a few weeks off, WordPress updates itself on the first request and
+   answers 503 meanwhile.
    Contact Form 7 6.2 and later need PHP 8.3; on an XAMPP with PHP 8.2, install 6.1.5
    (`https://downloads.wordpress.org/plugin/contact-form-7.6.1.5.zip`) there. Live sites are
    clones of a base site whose first CF7 form (ID 6) has Indonesian fields; give the pilot's

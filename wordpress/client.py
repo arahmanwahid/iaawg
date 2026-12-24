@@ -54,7 +54,9 @@ class WordPressClient:
         status: str = "publish",
         slug: str = None,
         parent: int = 0,
-        elementor_json: str = None          # ← NEW: Elementor JSON string
+        elementor_json: str = None,         # ← NEW: Elementor JSON string
+        seo_title: str = "",
+        meta_description: str = "",
     ) -> dict:
         """
         Membuat halaman baru (Page) di WordPress menggunakan REST API v2.
@@ -67,6 +69,11 @@ class WordPressClient:
         (backward-compatible fallback).
 
         Parameter `parent` opsional untuk membuat child page.
+
+        `seo_title` and `meta_description` go to Yoast and AIOSEO (the live sites run
+        both), in the same fields as for blog posts (blog_deploy.create_blog_post).
+        WordPress ignores the fields of a plugin that is not installed. Empty = the
+        plugin's own default ("Beranda - <site name>" and the start of the page text).
         """
         url = f"{self.base_url}/wp-json/wp/v2/pages"
 
@@ -96,6 +103,16 @@ class WordPressClient:
                     "page_layout": "default"
                 }
             }
+
+        aioseo_meta = {}
+        if seo_title:
+            payload.setdefault("meta", {})["_yoast_wpseo_title"] = seo_title
+            aioseo_meta["title"] = seo_title
+        if meta_description:
+            payload.setdefault("meta", {})["_yoast_wpseo_metadesc"] = meta_description
+            aioseo_meta["description"] = meta_description
+        if aioseo_meta:
+            payload["aioseo_meta_data"] = aioseo_meta
 
         async with httpx.AsyncClient(timeout=30.0) as client:
             try:
@@ -212,6 +229,56 @@ class WordPressClient:
                     return False
             except Exception as e:
                 print(f"[WordPress Error] Kendala jaringan set_blog_page: {e}")
+                return False
+
+    async def set_tagline(self, tagline: str, brand_name: str) -> bool:
+        """
+        Sets the site tagline (Settings > General), which SEO plugins put in the page's
+        JSON-LD. New sites start with the base site's tagline ("STP iLogo Indonesia"), and
+        six live sites still name another brand there. A tagline that already names this
+        brand was set by an operator or an earlier deploy, so it is kept.
+        """
+        url = f"{self.base_url}/wp-json/wp/v2/settings"
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            try:
+                response = await client.get(url, headers=self.headers)
+                current = response.json().get("description", "") if response.status_code == 200 else ""
+                if brand_name.lower() in current.lower():
+                    print(f"[WordPress] Tagline situs dipertahankan: '{current}'")
+                    return True
+                response = await client.post(url, json={"description": tagline}, headers=self.headers)
+                if response.status_code == 200:
+                    print(f"[WordPress] ✓ Tagline situs: '{current}' -> '{tagline}'")
+                    return True
+                print(f"[WordPress Error] Gagal set tagline: {response.status_code} — {response.text[:300]}")
+                return False
+            except Exception as e:
+                print(f"[WordPress Error] Kendala jaringan set_tagline: {e}")
+                return False
+
+    async def trash_sample_page(self) -> bool:
+        """
+        Moves WordPress's own "Sample Page" to the trash (not a permanent delete). Every
+        site inherits it from the base site. Only the untouched default is removed: slug
+        "sample-page" with WordPress's English example text.
+        """
+        url = f"{self.base_url}/wp-json/wp/v2/pages"
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            try:
+                response = await client.get(url, params={"slug": "sample-page"}, headers=self.headers)
+                pages = response.json() if response.status_code == 200 else []
+                for page in pages:
+                    if "This is an example page" not in page.get("content", {}).get("rendered", ""):
+                        print("    [i] Halaman 'sample-page' sudah diubah isinya — dibiarkan.")
+                        continue
+                    response = await client.delete(f"{url}/{page['id']}", headers=self.headers)
+                    if response.status_code == 200:
+                        print("[WordPress] ✓ 'Sample Page' bawaan WordPress dipindah ke Trash")
+                        return True
+                    print(f"[WordPress Error] Gagal menghapus Sample Page: {response.status_code}")
+                return False
+            except Exception as e:
+                print(f"[WordPress Error] Kendala jaringan trash_sample_page: {e}")
                 return False
 
     # ─────────────────────────────────────────────────────────────────────────

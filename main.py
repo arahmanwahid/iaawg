@@ -111,6 +111,19 @@ def _generate_with_json_retry(
     return {}, total_p, total_c
 
 
+def _seo_fields(data: dict, brand_display: str) -> dict:
+    """
+    seo_title and meta_description of one page as create_page() arguments. The plugins
+    use seo_title as the whole <title>, so the brand is added when the LLM left it out.
+    Values that are missing (JSON from before these fields) are left to the SEO plugin.
+    """
+    title = " ".join(str(data.get("seo_title") or "").split())
+    if title and brand_display.lower() not in title.lower():
+        title = f"{title} | {brand_display} Indonesia"
+    return {"seo_title": title,
+            "meta_description": " ".join(str(data.get("meta_description") or "").split())}
+
+
 def _produk_index_intro(brand_display: str, products: list, provider_chain_str: str) -> dict:
     """
     Title and intro of the /produk/ page, written from the products on it (one short
@@ -129,6 +142,8 @@ def _produk_index_intro(brand_display: str, products: list, provider_chain_str: 
         "title":                  title,
         "intro_page_title":       title,
         "intro_page_description": data.get("intro_page_description") or f"{names}.",
+        "seo_title":              data.get("seo_title", ""),
+        "meta_description":       data.get("meta_description", ""),
     }
 
 
@@ -1117,7 +1132,8 @@ async def run_pipeline(
 
         print(f"    -> Mendeploy: '{title}' (Elementor)...")
         result = await wp_client.create_page(title=title, content=html_content,
-                                             slug=slug, elementor_json=elementor_json)
+                                             slug=slug, elementor_json=elementor_json,
+                                             **_seo_fields(data, brand_display))
         # Simpan URL canonical yang dikembalikan WordPress (bukan asumsi dari slug)
         page_links[page_type] = result.get("link", "")
 
@@ -1128,6 +1144,14 @@ async def run_pipeline(
                 await wp_client.set_reading_settings(page_id=home_page_id)
             else:
                 print("    [!] ID halaman home tidak ditemukan — front page tidak diatur otomatis.")
+
+    # ── Tagline situs dan "Sample Page" bawaan base ──────────────────────────
+    # Sekali per situs, jadi dilewati di append_mode.
+    if not append_mode:
+        site_tagline = str(generated_pages_data.get("home", {}).get("site_tagline") or "").strip(" .")
+        if site_tagline:
+            await wp_client.set_tagline(f"{site_tagline} | {brand_display} Indonesia", brand_display)
+        await wp_client.trash_sample_page()
 
     # ── [2A-bis] Halaman Blog — posts archive (page_for_posts) ───────────────
     # Halaman kosong yang di-set sebagai WordPress "Posts Page" bawaan tema —
@@ -1194,7 +1218,7 @@ async def run_pipeline(
             )
             produk_parent    = await wp_client.create_page(
                 title="Produk", content=html_idx, slug="produk",
-                elementor_json=elementor_json_overview
+                elementor_json=elementor_json_overview, **_seo_fields(produk_index_data, brand_display)
             )
             produk_parent_id = produk_parent.get("id", 0)
             page_links["produk"] = produk_parent.get("link", "")
@@ -1305,7 +1329,8 @@ async def run_pipeline(
                     product_images=product_images_idx
                 )
                 produk_parent    = await wp_client.create_page(
-                    title="Produk", content=html_idx, slug="produk", elementor_json=elementor_json_idx
+                    title="Produk", content=html_idx, slug="produk", elementor_json=elementor_json_idx,
+                    **_seo_fields(produk_index_data, brand_display)
                 )
                 produk_parent_id = produk_parent.get("id", 0)
                 page_links["produk"] = produk_parent.get("link", "")
@@ -1335,7 +1360,8 @@ async def run_pipeline(
                 print(f"    -> Mendeploy: '{prod_nav_title}' (slug: {prod_slug}, Elementor)...")
                 prod_result = await wp_client.create_page(
                     title=prod_nav_title, content=prod_html_content,
-                    slug=prod_slug, elementor_json=elementor_json_prod, **payload_extra
+                    slug=prod_slug, elementor_json=elementor_json_prod, **payload_extra,
+                    **_seo_fields(prod_data, brand_display)
                 )
                 product_links.append({
                     "name": prod_nav_title,

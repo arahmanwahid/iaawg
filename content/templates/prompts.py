@@ -46,6 +46,9 @@ Output JSON format wajib seperti ini:
   "why_intro": "1 kalimat pengantar untuk section 'Mengapa {brand_name} Indonesia?' yang merangkum ketiga keunggulan di atas. Harus berbeda dari closing_statement.",
   "closing_statement": "Kalimat penutup 1-2 kalimat: sebut {brand_name} dan satu hasil konkret dari data referensi, lalu ajakan singkat untuk konsultasi atau demo. Jangan memakai 'Kami'. SALAH: 'Kami siap mendampingi Anda.' / 'Konsultasikan bersama [Brand].'",
   "seo_keywords": ["Wajib sertakan kombinasi nama brand diikuti kata Indonesia, contoh: '{brand_name} Indonesia'", "keyword2", "keyword3", "keyword4"],
+  "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): '{brand_name} Indonesia' dan bidang utamanya",
+  "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: isi spesifik halaman, bukan slogan",
+  "site_tagline": "Tagline situs (4-8 kata): jenis produk atau solusi yang disediakan brand, tanpa nama brand dan tanpa kata Indonesia",
   "brand_field": "Bidang utama brand, tulis SATU kata saja: 'network' (jaringan komputer: switch, router, WiFi, SD-WAN, monitoring jaringan), 'security' (keamanan siber: firewall, endpoint, identitas, deteksi ancaman, uji penetrasi), atau 'lainnya' (bidang selain itu: drone, CCTV, storage, server, memori, database, software desain, otomasi industri, dan sebagainya). Nilai dari produk utamanya, bukan dari fitur keamanan yang hanya disebut sebagai pelengkap."
 }}
 """,
@@ -106,6 +109,8 @@ Output JSON format wajib seperti ini (array products_list berisi setiap produk s
       "seo_keywords": ["keyword1", "keyword2", "keyword3"]
     }}
   ],
+  "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): 'Produk {brand_name} Indonesia' dan jenis produknya",
+  "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: isi spesifik halaman, bukan slogan",
   "seo_keywords": ["keyword_umum1", "keyword_umum2", "keyword_umum3"]
 }}
 Catatan: Jumlah item dalam products_list harus sesuai jumlah produk utama yang ditemukan, MAKSIMAL {max_products}. Seluruh field wajib diisi — jangan ada field yang dikosongkan atau diisi placeholder.
@@ -130,6 +135,8 @@ Output JSON format wajib seperti ini:
   "cta_headline": "Headline CTA (maks 10 kata): ajakan yang menyebut hasil spesifik dari solusi brand ini. SALAH: 'Hubungi [Brand] Sekarang'.",
   "cta_subheadline": "1 kalimat pendukung headline CTA: apa yang akan dibahas atau dilihat pengunjung saat konsultasi atau demo {brand_name}. Brand adalah solusinya, BUKAN pihak yang dihubungi. SALAH: 'Konsultasikan bersama [Brand]...'",
   "cta_button_text": "Teks tombol netral dan actionable, maks 5 kata (contoh: 'Jadwalkan Demo Gratis', 'Konsultasi Sekarang')",
+  "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): 'Solusi {brand_name} Indonesia' dan masalah atau industri utamanya",
+  "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: isi spesifik halaman, bukan slogan",
   "seo_keywords": ["keyword1", "keyword2"]
 }}
 """,
@@ -145,7 +152,9 @@ Output JSON format wajib seperti ini:
 {{
   "title": "Judul H1 halaman kontak (maks 7 kata): ajakan konsultasi yang menyebut {brand_name} atau kebutuhan utama yang diselesaikannya",
   "headline": "Sub-judul persuasif 1 kalimat seputar manfaat berkonsultasi terkait solusi {brand_name} yang spesifik (maks 12 kata, gunakan nama brand secara natural)",
-  "cta_text": "Paragraf ajakan 1-2 kalimat seputar konsultasi solusi {brand_name} — sebut hal konkret yang bisa ditanyakan (diambil dari data referensi), dan gunakan 'kami' sebagai pihak kontak, bukan nama brand. SALAH: 'Konsultasikan langsung dengan {brand_name}...'"
+  "cta_text": "Paragraf ajakan 1-2 kalimat seputar konsultasi solusi {brand_name} — sebut hal konkret yang bisa ditanyakan (diambil dari data referensi), dan gunakan 'kami' sebagai pihak kontak, bukan nama brand. SALAH: 'Konsultasikan langsung dengan {brand_name}...'",
+  "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): konsultasi solusi {brand_name} Indonesia dan kebutuhan utamanya. SALAH: 'Hubungi {brand_name} ...'",
+  "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: kebutuhan apa yang bisa dikonsultasikan. SALAH: 'Hubungi {brand_name} ...'"
 }}
 """
 }
@@ -163,7 +172,9 @@ Berikut daftar produk {brand_name} yang tampil sebagai kartu di halaman 'Produk'
 Buat teks pengantar halaman itu. Output JSON format wajib seperti ini:
 {{
   "intro_page_title": "Judul H1 halaman (maks 8 kata): sebut '{brand_name} Indonesia' dan jenis produk di daftar ini",
-  "intro_page_description": "Pengantar 2-3 kalimat: kebutuhan apa yang dijawab produk-produk ini dan bagaimana pembaca memilih di antaranya. Hanya dari daftar di atas; jangan mengulang tagline kata demi kata"
+  "intro_page_description": "Pengantar 2-3 kalimat: kebutuhan apa yang dijawab produk-produk ini dan bagaimana pembaca memilih di antaranya. Hanya dari daftar di atas; jangan mengulang tagline kata demi kata",
+  "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): 'Produk {brand_name} Indonesia' dan jenis produknya",
+  "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: isi spesifik halaman, bukan slogan"
 }}
 """
 
@@ -212,6 +223,8 @@ Output JSON format wajib seperti ini (hanya satu produk, tanpa list):
       "answer": "Jawaban langsung dalam 1-3 kalimat, seluruhnya dari data referensi"
     }}
   ],
+  "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): nama produk dan fungsi utamanya",
+  "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: isi spesifik halaman, bukan slogan",
   "seo_keywords": ["keyword1", "keyword2", "keyword3"]
 }}
 Catatan untuk faq: tulis 3 sampai 5 pertanyaan yang jawabannya TERTULIS di data referensi dan belum dijelaskan di field lain. Kalau jawabannya tidak cukup, isi faq dengan []. Jangan membuat pertanyaan tentang harga, garansi, atau layanan di Indonesia kecuali jawabannya tertulis di data referensi.

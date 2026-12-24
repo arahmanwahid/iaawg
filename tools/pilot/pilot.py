@@ -184,6 +184,8 @@ CHECK_JS = r"""
     buttons: document.querySelectorAll('.elementor-button').length,
     icons: icons.length, empty_icons: emptyIcons,
     images: [...new Set(imgs)],
+    title: document.title,
+    descriptions: [...document.querySelectorAll('meta[name=description]')].map(m => m.content),
   };
 }
 """
@@ -274,7 +276,7 @@ def main():
     json.dump(report, open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f"[PILOT] tokens prompt={p} completion={c}")
     for slug, r in report["pages"].items():
-        print(f"  {slug:40s} header_imgs={r['header_imgs']} buttons={r['buttons']} icons={r['icons']} empty_icons={r['empty_icons']} lower_brand={r['lower_brand']} dups={len(r['duplicate_sentences'])} images={len(r['images'])}")
+        print(f"  {slug:40s} header_imgs={r['header_imgs']} buttons={r['buttons']} icons={r['icons']} empty_icons={r['empty_icons']} lower_brand={r['lower_brand']} dups={len(r['duplicate_sentences'])} images={len(r['images'])} title={len(r['title'])} desc={[len(d) for d in r['descriptions']]}")
 
 
 if __name__ == "__main__":

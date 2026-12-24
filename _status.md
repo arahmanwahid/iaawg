@@ -64,7 +64,8 @@ not merged):
   operator). The home prompt returns `brand_field`; no extra LLM call. Tested with the real
   prompt on 38 brands: right on all 30 with a clear field (16 network or security, 14 other);
   of 8 borderline ones Akamai and Sumo Logic get the slide, Veeam, Commvault, Elastic,
-  Keysight, VIGI and Tapo do not. Old output without the field gets no slide. Not run on a
+  Keysight, VIGI and Tapo do not (Commvault did in a later run: a borderline brand can go
+  either way, so the operator should look at the slider there). Old output without the field gets no slide. Not run on a
   WordPress yet (part 5).
 - [x] 2. Prompts: remove the examples that get copied. Also a rule that facts come only from
   the source, and the fixed `/produk/` intro is now written from the products (one short
@@ -78,7 +79,10 @@ not merged):
   Aryaka Unified SASE 324 to 749 words, Teltonika RUTX50 223 to 438, Redis Cloud 505 to 663;
   the new text has no number that is missing from the source except "6 benua", written
   "six" there.
-- [ ] 4. SEO title, meta description and tagline; remove the base's Sample Page
+- [x] 4. SEO title, meta description and tagline; remove the base's Sample Page. Fields checked
+  on the pilot with AIOSEO 5.0.1.1 (the live sites have 5.0.6.2, whose REST schema lists the
+  same field for pages). On 11 real brand pages: titles 39 to 55 characters, descriptions 127
+  to 156, all naming the brand.
 - [ ] 5. Full pilot run (three pilots) against c16
 
 **Package 2, after the results of pilots C and D:** a form field for what iLogo supplies and
