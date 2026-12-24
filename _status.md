@@ -98,11 +98,21 @@ the Produk intro naming a difference that was none, numbers without their scope,
 Indonesia" speaking as the maker, a hero button that was invisible on a very dark brand color,
 FAQ answers that repeat the page.
 
+**Added before the merge (2026-12-24):**
+
+- [x] 6. Numbers in specs and FAQ keep the context of the source (c19 had "Latensi di bawah
+  30 ms" for Aryaka SD-WAN; the source says that for over 95% of the world's business
+  population). Every text with a number is compared with the source around it, twice, and
+  kept, rewritten or removed. Labelled test on five real product pages, 40 texts, 12 runs
+  each: all 216 wrong ones changed or removed (one round alone: 210), and all rewrites that
+  were read (108, from 6 more runs) match the source. About a third of the correct texts is
+  reworded too, without a change of meaning. The Groq fallback is weaker (one round: 14 of
+  18), so read the specs when the log shows that Groq wrote a product. Numbers in the
+  description and the feature list are not checked.
+- [ ] 7. Catalog Mode and Append Mode on the real pilot WordPress
+
 Known and left as is (seen in the review, older than package 1 or small):
 
-- The LLM still drops the scope of a number now and then (c19: "Latensi di bawah 30 ms" for
-  Aryaka SD-WAN; the source says for over 95% of a group) and writes "yang tercantum" in an
-  FAQ answer. The operator reads the specs row and the FAQ before a site goes live.
 - Clarity product pages have one contact button, at the very bottom.
 - Product cards touch each other; three products leave an empty fourth cell on Produk.
 - "Implementasi & Industri" is a fixed heading on the momentum Solusi page.

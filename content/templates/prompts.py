@@ -271,3 +271,36 @@ Output JSON format wajib seperti ini (hanya satu produk, tanpa list):
 }}
 Catatan: Fokus pada kejelasan dan keterbacaan cepat — ini adalah konten card katalog, bukan halaman detail produk.
 """
+
+# =============================================================================
+# Numbers in key_specs and FAQ against the source page (content/number_check.py).
+# =============================================================================
+
+NUMBER_CHECK_PROMPT = """
+Periksa angka di teks sebuah website terhadap halaman sumbernya. Pembaca hanya melihat teksnya, bukan sumbernya, jadi teks itu sendiri harus membuat angkanya dipahami sama seperti di sumber.
+
+{items}
+
+Output JSON format wajib, satu entri untuk setiap nomor di atas:
+{{
+  "items": [
+    {{
+      "id": "nomor item",
+      "measures": "Menurut kutipan sumber: angka ini mengukur apa, untuk komponen, paket, atau kondisi yang mana, dan dengan batas apa (up to, over, sub-)",
+      "lost": "Bagian dari measures yang hilang sehingga pembaca salah paham, atau string kosong",
+      "status": "sesuai, tulis_ulang, atau buang",
+      "text": "Teks baru kalau status tulis_ulang, selain itu string kosong"
+    }}
+  ]
+}}
+
+Aturan status:
+- sesuai: pembaca teks itu tidak akan salah paham tentang angkanya. Ini pilihan utama. Detail lain di kutipan yang tidak disebut teks bukan alasan untuk mengubah, begitu juga gaya bahasa, kata hias di sumber, ringkasan ("100 Mbps-1 Gbps" untuk daftar 100, 200, 500 dan 1000), atau penulisan yang setara ("40+" = "over 40" = "lebih dari 40", "hingga" = "up to", "ketersediaan" = "uptime" = "availability"). Nomor versi, nama standar, dan nama produk sesuai selama kutipan memakainya untuk hal yang sama.
+- tulis_ulang: pembaca akan salah paham, karena angka yang di sumber hanya berlaku untuk satu komponen, paket, fungsi, atau kondisi ditulis seolah berlaku untuk seluruh produk, karena batasnya hilang ("up to", "under"), atau karena teks menambah batas yang tidak ada di sumber ("lebih dari" padahal sumber menyebut jumlah pasti). Ubah sesedikit mungkin: tambahkan bagian yang hilang itu saja, atau hapus angkanya kalau tidak muat.
+- buang: angkanya tidak ada di kutipan, atau kutipan memakainya untuk hal lain.
+
+Aturan teks baru:
+- Bahasa Indonesia yang wajar, bukan terjemahan kata per kata. Spesifikasi maksimal 8 kata. Jawaban FAQ 1-3 kalimat, tanpa mengulang pertanyaannya.
+- Tulis faktanya langsung, tanpa "yang tercantum", "yang disebutkan", atau "menurut sumber".
+- Jangan menambah angka atau fakta yang tidak ada di teks lama maupun kutipan. Satuan bandwidth boleh ditulis Mbps atau Gbps walaupun sumber menulis MB atau GB, dan koma desimal sama dengan titik desimal di sumber.
+"""

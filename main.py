@@ -7,7 +7,8 @@ import httpx
 from collections import defaultdict
 from crawler.scraper import BaseScraper, ContentExtractor
 from content.generator import get_llm_provider
-from content.templates.prompts import SYSTEM_INSTRUCTION, PAGE_PROMPTS, PRODUCT_INDIVIDUAL_PROMPT, PRODUCT_CATALOG_PROMPT, PRODUK_INDEX_PROMPT
+from content.templates.prompts import SYSTEM_INSTRUCTION, PAGE_PROMPTS, PRODUCT_INDIVIDUAL_PROMPT, PRODUCT_CATALOG_PROMPT, PRODUK_INDEX_PROMPT, NUMBER_CHECK_PROMPT
+from content.number_check import apply_verdicts, format_items, numbered_items, source_excerpts
 from wordpress.client import WordPressClient
 from wordpress.page_builder import PageBuilder
 from config.settings import get_max_products
@@ -123,6 +124,34 @@ def _seo_fields(data: dict, brand_display: str) -> dict:
         title = f"{title} | {brand_display} Indonesia"
     return {"seo_title": title,
             "meta_description": " ".join(str(data.get("meta_description") or "").split())}
+
+
+def _check_numbers(products: list, source: str, provider_chain_str: str) -> None:
+    """
+    Compare every number in the products' key_specs and FAQ with the source text and
+    rewrite or remove, in place, the texts that lost its context. Two short LLM calls (none
+    when there is no number): one call misses about 3% of the lost contexts, and the second
+    also checks what the first rewrote.
+    """
+    for _ in range(2):
+        items = numbered_items(products)
+        if not items:
+            return
+        for item in items:
+            item["excerpts"] = source_excerpts(item, source)
+        data, _, _ = _generate_with_json_retry(
+            prompt=NUMBER_CHECK_PROMPT.format(items=format_items(items)),
+            system_instruction=SYSTEM_INSTRUCTION,
+            provider_chain_str=provider_chain_str,
+            label="cek angka produk",
+        )
+        answers = data.get("items") if isinstance(data.get("items"), list) else []
+        verdicts = {str(a.get("id", "")).strip("[] "): {**a, "reason": a.get("lost") or a.get("measures")}
+                    for a in answers if isinstance(a, dict)}
+        changes = apply_verdicts(products, items, verdicts, source)
+        print(f"    [Angka] {len(items)} teks dengan angka dicek terhadap sumber, {len(changes)} diubah atau dibuang.")
+        for c in changes:
+            print(f"        - \"{c['before']}\" -> " + (f"\"{c['after']}\"" if c["after"] else "dibuang"))
 
 
 def _produk_index_intro(brand_display: str, products: list, provider_chain_str: str) -> dict:
@@ -493,6 +522,8 @@ async def run_pipeline(
                     # Kategori dari operator — tidak perlu ekstraksi dari URL
                     prod_data["category"]    = cat_name
                     prod_data["_brand_name"] = brand_display
+                    await asyncio.to_thread(_check_numbers, [prod_data], prod_cleaned[:MAX_SOURCE_CHARS],
+                                            llm_provider or "openai")
 
                     generated_products_data.append(prod_data)
                     product_images.append(prod_imgs)
@@ -566,6 +597,8 @@ async def run_pipeline(
                 if "seo_keywords" not in prod_data:
                     prod_data["seo_keywords"] = ["teknologi", brand.lower()]
                 prod_data["_brand_name"] = brand_display
+                await asyncio.to_thread(_check_numbers, [prod_data], prod_cleaned[:MAX_SOURCE_CHARS],
+                                        llm_provider or "openai")
 
                 generated_products_data.append(prod_data)
                 product_images.append(prod_imgs)
@@ -621,6 +654,9 @@ async def run_pipeline(
                     "products_list":          [],
                     "seo_keywords":           ["produk", brand.lower()]
                 }
+            await asyncio.to_thread(
+                _check_numbers, [p for p in produk_data.get("products_list") or [] if isinstance(p, dict)],
+                cleaned_text[:MAX_SOURCE_CHARS], llm_provider or "openai")
             produk_data["_brand_name"]     = brand_display
             generated_pages_data["produk"] = produk_data
             produk_file = os.path.join(output_dir, "produk.json")
