@@ -112,15 +112,17 @@ FAQ answers that repeat the page.
   with a fresh copy of the source page: all match. The Groq fallback is weaker (one round:
   14 of 18), so read the specs when the log shows that Groq wrote a product. Numbers in the
   description and the feature list are not checked.
-- [x] 7. Catalog Mode and Append Mode on the real pilot WordPress (c20, final code):
+- [x] 7. Catalog Mode and Append Mode on the real pilot WordPress (c20; Append Mode again in
+  c21 after the last fixes):
   - Append Mode (Redis, two products first, then one appended): one new page under /produk/,
-    one new menu item, no existing page, menu item, template or tagline changed.
+    one new menu item, no existing page, menu item, template or tagline changed. Skip
+    Generation afterwards deploys all three products.
   - Catalog Mode (Aryaka, two categories, one with "&" in its name): overview and category
     pages live, links from Home and the menu all answer.
-  - Normal mode (Splunk, three products) with the same code; every automatic check is 0 in
-    all four runs, US$0.002 (append) to 0.006 per run.
+  - Normal mode (Splunk, three products); every automatic check is 0 in all runs, US$0.002
+    (append) to 0.006 per run.
   - Found and fixed: Append Mode with template "auto" could pick another template than the
-    site has (6 of 19 past pilot outputs), so the template is now saved in `brand.json`;
+    site has (6 of 20 past pilot outputs), so the template is now saved in `brand.json`;
     Append Mode overwrote `produk.json` with only the new product, so a later Skip
     Generation would have dropped the others; category pages had no SEO title or description.
 
