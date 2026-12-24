@@ -56,9 +56,15 @@ Options (passed to `pilot.py`):
 - `--from <cycle>`: replace `output/<brand>` with that cycle's saved output, then redeploy.
 - `--no-activate`: do not activate the ElementsKit header/footer from the harness (the
   pipeline does it itself since this round; the baseline needs the harness to do it).
+- `--catalog`: Catalog Mode, with the `categories` of the brand in `PILOTS`.
+- `--products <n>`: only the first n products.
+- `--append`: Append Mode with the brand's last product, on the site of the previous run (no
+  reset). First run the brand with `--products 2` under another cycle name. The report then
+  lists new and changed pages and menu items; existing ones must not change.
 - `--no-home-extras`: turn off the Home product section and extra buttons.
 
 Each run resets WordPress (database from the snapshot, uploads to the Recycle Bin), runs the
 pipeline, and writes `output/_pilot/runs/<cycle>/<brand>/`: `pipeline.log` (with seconds
-since start), one screenshot and text file per page, and `report.json` with the checks.
+since start), one screenshot and text file per page, and `report.json` with the checks (also
+`broken_links`: links to the site itself that do not answer 200).
 Splunk runs with the real-browser option because its site blocks headless browsers.

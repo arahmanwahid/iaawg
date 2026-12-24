@@ -40,6 +40,7 @@ PILOTS = {
             "https://www.aryaka.com/datasheet/secure-sdwan-solution/",
             "https://www.aryaka.com/datasheet/ngfw-swg-solution/",
         ],
+        "categories": {"SASE": 1, "Network & Security": 2},   # --catalog: products per category
         "real_browser": False,
     },
     "redis": {
@@ -49,6 +50,7 @@ PILOTS = {
             "https://redis.io/software/",
             "https://redis.io/open-source/",
         ],
+        "categories": {"Redis Terkelola": 1, "Redis Mandiri": 2},
         "real_browser": False,
     },
     "splunk": {
@@ -58,6 +60,7 @@ PILOTS = {
             "https://www.splunk.com/en_us/products/splunk-cloud-platform.html",
             "https://www.splunk.com/en_us/products/enterprise-security.html",
         ],
+        "categories": {"Platform Data": 2, "Security": 1},
         "real_browser": True,
     },
 }
@@ -135,12 +138,22 @@ def run_pipeline_logged(brand, cfg, redeploy, log_path):
         eb._home_products_sections = lambda *a, **k: []
         eb._add_hero_secondary_button = lambda *a, **k: False
         eb._add_cta_after_value_props = lambda *a, **k: False
+    products, mode = cfg["products"], {"product_mode": "individual"}
+    if "--append" in sys.argv:
+        products, mode = products[-1:], {"product_mode": "individual", "append_mode": True}
+    elif "--products" in sys.argv:
+        products = products[:int(sys.argv[sys.argv.index("--products") + 1])]
+    elif "--catalog" in sys.argv:
+        rest = iter(products)
+        mode = {"product_mode": "catalog", "catalog_groups": [
+            {"category": name, "urls": [next(rest) for _ in range(n)]}
+            for name, n in cfg["categories"].items()]}
     with open(log_path, "w", encoding="utf-8") as logf, contextlib.redirect_stdout(Tee(sys.__stdout__, Stamped(logf))):
         t0 = time.time()
         ok = asyncio.run(run_pipeline(
             brand, cfg["url"], skip_generation=redeploy, custom_creds=CREDS, skip_deploy=False,
-            product_urls=cfg["products"], llm_provider="openai,groq", template_name="auto",
-            product_mode="individual", real_browser=cfg["real_browser"],
+            product_urls=products, llm_provider="openai,groq", template_name="auto",
+            real_browser=cfg["real_browser"], **mode,
         ))
         print(f"[PILOT] pipeline returned {ok!r} in {time.time() - t0:.0f}s")
     log = open(log_path, encoding="utf-8").read()
@@ -186,6 +199,7 @@ CHECK_JS = r"""
     images: [...new Set(imgs)],
     title: document.title,
     descriptions: [...document.querySelectorAll('meta[name=description]')].map(m => m.content),
+    links: [...new Set([...document.querySelectorAll('a[href]')].map(a => a.href.split('#')[0]))],
   };
 }
 """
@@ -239,7 +253,29 @@ def snap_and_check(brand, out_dir):
             with open(os.path.join(out_dir, f"{slug}.txt"), "w", encoding="utf-8") as f:
                 f.write(text)
         b.close()
+    # Links to this site that do not answer 200 (menu, cards, buttons).
+    status = {}
+    for info in report["pages"].values():
+        info["links"] = [u for u in info["links"] if u.startswith(CREDS["wp_url"])]
+        for u in info["links"]:
+            if u not in status:
+                status[u] = httpx.get(u, timeout=60, follow_redirects=False).status_code
+    report["broken_links"] = {u: s for u, s in status.items() if s != 200}
     return report
+
+
+def site_state():
+    """Pages, menu items and header/footer templates, to compare before and after --append."""
+    import httpx
+    auth = (CREDS["wp_username"], CREDS["wp_app_password"])
+    get = lambda path, **p: httpx.get(CREDS["wp_url"] + "/wp-json/wp/v2/" + path, auth=auth, timeout=60,
+                                      params={"per_page": 100, **p}).json()
+    return {
+        "pages": {p["slug"]: [p["id"], p["modified_gmt"], p["parent"]] for p in get("pages")},
+        "menu": {str(m["id"]): [m["title"]["rendered"], m["url"], m["parent"], m["menu_order"]] for m in get("menu-items")},
+        "templates": sorted(t["id"] for t in get("elementskit_template")),
+        "tagline": httpx.get(CREDS["wp_url"] + "/wp-json/", timeout=60).json()["description"],
+    }
 
 
 def main():
@@ -261,18 +297,36 @@ def main():
         shutil.copytree(src, dst)
         redeploy = True
         print(f"[PILOT] output/{brand} restored from {src}")
-    print(f"[PILOT] reset WordPress for {cycle}/{brand}")
-    reset_wp()
+    append = "--append" in sys.argv
+    before = None
+    if append:
+        before = site_state()    # the site of the previous run stays
+        print(f"[PILOT] append to the current site: {len(before['pages'])} pages")
+    else:
+        print(f"[PILOT] reset WordPress for {cycle}/{brand}")
+        reset_wp()
     ok, p, c = run_pipeline_logged(brand, cfg, redeploy, os.path.join(out_dir, "pipeline.log"))
     if not ok:
         print("[PILOT] pipeline stopped; no screenshots")
         sys.exit(1)
     if not redeploy:
         shutil.copytree(os.path.join(REPO, "output", brand), os.path.join(out_dir, "output"), dirs_exist_ok=True)
-    if "--no-activate" not in sys.argv:
+    if "--no-activate" not in sys.argv and not append:
         activate_ekit_templates()
     report = snap_and_check(brand, out_dir)
     report.update(cycle=cycle, brand=brand, redeploy=redeploy, prompt_tokens=p, completion_tokens=c)
+    if append:
+        after = site_state()
+        report["append"] = {
+            "new_pages": {k: v for k, v in after["pages"].items() if k not in before["pages"]},
+            "changed_pages": [k for k, v in before["pages"].items() if after["pages"].get(k) != v],
+            "new_menu": [v for k, v in after["menu"].items() if k not in before["menu"]],
+            "changed_menu": [v for k, v in before["menu"].items() if after["menu"].get(k) != v],
+            "templates_same": before["templates"] == after["templates"],
+            "tagline_same": before["tagline"] == after["tagline"],
+        }
+        print(f"[PILOT] append: {json.dumps(report['append'], ensure_ascii=False)}")
+    print(f"[PILOT] broken links: {report['broken_links'] or 0}")
     json.dump(report, open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f"[PILOT] tokens prompt={p} completion={c}")
     for slug, r in report["pages"].items():

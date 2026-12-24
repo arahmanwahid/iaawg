@@ -990,16 +990,27 @@ async def run_pipeline(
     # =========================================================================
     # ── Resolve template "auto" sebelum deploy ────────────────────────────────
     _VALID_TEMPLATES = {"prestige", "clarity", "momentum"}
-    if template_name not in _VALID_TEMPLATES:
-        resolved_template = _select_template({
-            "home":    generated_pages_data.get("home", {}),
-            "produk":  generated_pages_data.get("produk", {}),
-            "solusi":  generated_pages_data.get("solusi", {}),
-            "contact": generated_pages_data.get("contact", {}),
-        }, brand)
-        print(f"[*] Template otomatis dipilih untuk deploy: '{resolved_template}'")
-    else:
+    if template_name in _VALID_TEMPLATES:
         resolved_template = template_name
+    elif append_mode and brand_meta.get("template") in _VALID_TEMPLATES:
+        # Only the home cache and the new products are known here, so choosing again could
+        # give the new pages another look than the rest of the site.
+        resolved_template = brand_meta["template"]
+        print(f"[*] Template situs dari run sebelumnya (brand.json): '{resolved_template}'")
+    else:
+        _pages = {p: generated_pages_data.get(p, {}) for p in ("home", "produk", "solusi", "contact")}
+        if append_mode:   # output from before the template was saved: use its cached pages
+            for _p in ("solusi", "contact"):
+                _path = os.path.join(output_dir, f"{_p}.json")
+                if os.path.exists(_path):
+                    with open(_path, "r", encoding="utf-8") as f:
+                        _pages[_p] = json.load(f)
+        resolved_template = _select_template(_pages, brand)
+        print(f"[*] Template otomatis dipilih untuk deploy: '{resolved_template}'")
+    if not append_mode:
+        brand_meta["template"] = resolved_template
+        with open(brand_meta_path, "w", encoding="utf-8") as f:
+            json.dump(brand_meta, f, indent=2, ensure_ascii=False)
     # ─────────────────────────────────────────────────────────────────────────
 
     print("\n[4/4] Memulai Deploy ke WordPress...")
