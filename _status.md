@@ -62,10 +62,11 @@ not merged):
 
 - [x] 1. Security Audit slide only for network and security brands (blocks the update to the
   operator). The home prompt returns `brand_field`; no extra LLM call. Tested with the real
-  prompt on 38 brands: right on all 30 with a clear field (16 network or security, 14 other);
-  of 8 borderline ones Akamai and Sumo Logic get the slide, Veeam, Commvault, Elastic,
-  Keysight, VIGI and Tapo do not (Commvault did in a later run: a borderline brand can go
-  either way, so the operator should look at the slider there). Old output without the field gets no slide. Not run on a
+  prompt on 41 brands: right on all 30 with a clear field (16 network or security, 14 other).
+  Borderline brands follow their main product line, SIEM counted as security: Splunk,
+  Graylog, Akamai, Sumo Logic and Commvault get the slide; ManageEngine, Veeam, Elastic,
+  Keysight, VIGI and Tapo do not (Commvault went the other way in one run, so look at the
+  slider for such a brand). Old output without the field gets no slide. Not run on a
   WordPress yet (part 5).
 - [x] 2. Prompts: remove the examples that get copied. Also a rule that facts come only from
   the source, and the fixed `/produk/` intro is now written from the products (one short

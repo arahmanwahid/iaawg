@@ -1,4 +1,5 @@
 import json
+import re
 import uuid
 from datetime import datetime
 
@@ -378,11 +379,21 @@ def product_specs(prod) -> list[str]:
 def product_faq(prod) -> list[tuple[str, str]]:
     """
     Up to 5 (question, answer) pairs from the LLM's `faq`, or an empty list when fewer
-    than 2 are usable (also used by the local preview).
+    than 2 are usable (also used by the local preview). An answer that repeats a sentence
+    from the rest of the page is left out; the prompt asks for that too, but the LLM does
+    not always follow it.
     """
+    def sentences(text):
+        parts = re.split(r"(?<=[.!?])\s+|\n", text)
+        return {p.strip(" .!?").lower() for p in parts if len(p.strip()) >= 30}
+
+    page = sentences("\n".join(
+        [str(prod.get(k) or "") for k in ("tagline", "description", "why_choose", "target_user")]
+        + [str(v) for k in ("key_features", "use_cases") for v in prod.get(k) or []]))
     items = [(f["question"].strip(), f["answer"].strip()) for f in prod.get("faq") or []
              if isinstance(f, dict) and isinstance(f.get("question"), str)
              and isinstance(f.get("answer"), str) and f["question"].strip() and f["answer"].strip()]
+    items = [(q, a) for q, a in items if not sentences(a) & page]
     return items[:5] if len(items) >= 2 else []
 
 
@@ -396,7 +407,9 @@ def _specs_section(prod, pc, bg="#FFFFFF", pt=28, pb=0):
         return []
     row = _icon_list(specs, icon_color=pc, icon_value="eicon-check-circle-o",
                      text_color="#0F172A", size_px=15, gap_px=32)
-    row["settings"].update({"view": "inline", "icon_align": "center",
+    # Elementor reads any text in "divider" as on; a line would hang at the end of a row
+    # that wraps.
+    row["settings"].update({"view": "inline", "icon_align": "center", "divider": "",
                             "typography_font_weight": "600"})
     return [_section(_sec(bg, pt=pt, pr=60, pb=pb, pl=60), [_column(100, [row])])]
 
