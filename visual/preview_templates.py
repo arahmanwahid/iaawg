@@ -2,6 +2,8 @@
 from datetime import datetime
 from collections import defaultdict
 
+from wordpress.elementor_builder import product_faq, product_specs
+
 """
 visual/preview_templates.py
 ===========================
@@ -299,6 +301,26 @@ def _footer_html(brand: str) -> str:
 #   5. Klik card → showProductDetail(slug) → detail view produk individual.
 # =============================================================================
 
+def _specs_faq_html(prod: dict) -> tuple[str, str]:
+    """key_specs row and FAQ block of one product, as on the deployed product page."""
+    specs = "".join(
+        f"<span class='inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800'>"
+        f"<i data-lucide='check-circle' class='w-4 h-4 text-brand-600'></i>{s}</span>"
+        for s in product_specs(prod)
+    )
+    faq_html = "".join(
+        f"<h4 class='text-sm font-semibold text-slate-900 mb-1'>{question}</h4>"
+        f"<p class='text-slate-600 text-sm leading-relaxed mb-4'>{answer}</p>"
+        for question, answer in product_faq(prod)
+    )
+    return (
+        f"<div class='flex flex-wrap justify-center gap-x-8 gap-y-2 mb-6'>{specs}</div>" if specs else "",
+        f"<div class='bg-slate-50 rounded-2xl p-6 mt-6 border border-slate-100'>"
+        f"<h3 class='text-lg font-bold text-slate-900 mb-4'>Pertanyaan Umum tentang {prod.get('name', '')}</h3>"
+        f"{faq_html}</div>" if faq_html else "",
+    )
+
+
 def _catalog_grid_html(products_list: list, brand_lower: str, template: str) -> str:
     """
     Render catalog grid HTML untuk tab-produk.
@@ -505,6 +527,7 @@ def render_prestige(brand: str, data: dict, primary_color: str, max_products: in
     # --- Product detail panels (unchanged) ---
     prod_content = ""
     for i, prod in enumerate(products_list):
+        specs_html, faq_html = _specs_faq_html(prod)
         name = prod.get("name", f"Produk {i+1}")
         slug = prod.get("slug", f"produk-{i+1}")
         desc    = _paras(prod.get("description", ""), "text-slate-600 text-sm leading-relaxed mb-3")
@@ -590,6 +613,7 @@ def render_prestige(brand: str, data: dict, primary_color: str, max_products: in
                     <p class="text-base font-medium" style="color:var(--brand-200);">{prod.get("tagline", "")}</p>
                 </div>
             </div>
+            {specs_html}
             <div class="mb-8">{desc}</div>
             {feats_section}
             {why_section}
@@ -597,6 +621,7 @@ def render_prestige(brand: str, data: dict, primary_color: str, max_products: in
                 {target_section}
                 {ucs_section}
             </div>
+            {faq_html}
         </div>"""
 
     # --- Solusi ---
@@ -978,6 +1003,7 @@ def render_clarity(brand: str, data: dict, primary_color: str, max_products: int
     # --- Product detail panels ---
     prod_content = ""
     for i, prod in enumerate(products_list):
+        specs_html, faq_html = _specs_faq_html(prod)
         name = prod.get("name", f"Produk {i+1}")
         slug = prod.get("slug", f"produk-{i+1}")
         feats = "".join([
@@ -996,6 +1022,7 @@ def render_clarity(brand: str, data: dict, primary_color: str, max_products: int
 
         prod_content += f"""
         <div id="produk-tab-{slug}" class="produk-tab-content" style="display:{display}">
+            {specs_html}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 items-start">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900 mb-1 leading-tight">{name}</h2>
@@ -1036,6 +1063,7 @@ def render_clarity(brand: str, data: dict, primary_color: str, max_products: int
                     <i data-lucide="calendar" class="w-4 h-4"></i>
                 </button>
             </div>
+            {faq_html}
         </div>"""
 
     solutions = data.get("solusi", {}).get("solutions_list", [])
@@ -1384,6 +1412,7 @@ def render_momentum(brand: str, data: dict, primary_color: str, max_products: in
     # --- Product detail panels ---
     prod_content = ""
     for i, prod in enumerate(products_list):
+        specs_html, faq_html = _specs_faq_html(prod)
         name = prod.get("name", f"Produk {i+1}")
         slug = prod.get("slug", f"produk-{i+1}")
         feats = "".join([
@@ -1422,6 +1451,7 @@ def render_momentum(brand: str, data: dict, primary_color: str, max_products: in
                 <div class="absolute inset-0 bg-gradient-to-r from-brand-800/30 to-transparent"></div>
             </div>
 
+            {specs_html}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>{desc}</div>
                 <div class="bg-slate-50 rounded-xl p-5 border border-slate-100">
@@ -1450,6 +1480,7 @@ def render_momentum(brand: str, data: dict, primary_color: str, max_products: in
                     {home.get("cta_button_text", "")}
                 </button>
             </div>
+            {faq_html}
         </div>"""
 
     # Solusi: bento-style

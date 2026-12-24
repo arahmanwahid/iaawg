@@ -370,6 +370,55 @@ def _uc_html(use_cases, size=13):
     return items
 
 
+def product_specs(prod) -> list[str]:
+    """Up to 4 usable key_specs (also used by the local preview)."""
+    return [s.strip() for s in prod.get("key_specs") or [] if isinstance(s, str) and s.strip()][:4]
+
+
+def product_faq(prod) -> list[tuple[str, str]]:
+    """
+    Up to 5 (question, answer) pairs from the LLM's `faq`, or an empty list when fewer
+    than 2 are usable (also used by the local preview).
+    """
+    items = [(f["question"].strip(), f["answer"].strip()) for f in prod.get("faq") or []
+             if isinstance(f, dict) and isinstance(f.get("question"), str)
+             and isinstance(f.get("answer"), str) and f["question"].strip() and f["answer"].strip()]
+    return items[:5] if len(items) >= 2 else []
+
+
+def _specs_section(prod, pc, bg="#FFFFFF", pt=28, pb=0):
+    """
+    The product's key_specs in one row under the hero, like on the catalog cards.
+    Returns a list with one section, or an empty list when the product has no specs.
+    """
+    specs = product_specs(prod)
+    if not specs:
+        return []
+    row = _icon_list(specs, icon_color=pc, icon_value="eicon-check-circle-o",
+                     text_color="#0F172A", size_px=15, gap_px=32)
+    row["settings"].update({"view": "inline", "icon_align": "center",
+                            "typography_font_weight": "600"})
+    return [_section(_sec(bg, pt=pt, pr=60, pb=pb, pl=60), [_column(100, [row])])]
+
+
+def _faq_section(prod, bg="#F8FAFC", pad_h=60):
+    """
+    Questions and answers taken from the source page (`faq`), shown open so the text
+    stays easy to edit. Empty list when product_faq() has nothing to show.
+    """
+    items = product_faq(prod)
+    if not items:
+        return []
+    widgets = [_heading(f"Pertanyaan Umum tentang {prod.get('name', 'Produk Ini')}", tag="h2",
+                        align="left", color="#0F172A", size_px=24, weight="700"),
+               _spacer(10)]
+    for question, answer in items:
+        widgets.append(_heading(question, tag="h3", align="left",
+                                color="#0F172A", size_px=17, weight="600"))
+        widgets.append(_text(_paras(answer, "#475569", 15, "left"), color="#475569", size_px=15))
+    return [_section(_sec(bg, pt=44, pr=pad_h, pb=36, pl=pad_h), [_column(100, widgets)])]
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Header — global sticky navbar (deployed once via ElementsKit template)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1076,6 +1125,8 @@ def _prestige_product(prod, banner_url, stock_url, pc, contact_url="", cta_butto
         ])
     ]))
 
+    sections += _specs_section(prod, pc)
+
     # ── 2. Description — full width, white bg ─────────────────────────────────
     if desc:
         sections.append(_section(_sec("#FFFFFF", pt=32, pr=60, pb=40, pl=60), [
@@ -1170,6 +1221,9 @@ def _prestige_product(prod, banner_url, stock_url, pc, contact_url="", cta_butto
 
         if cols:
             sections.append(_section(_sec("#FFFFFF", pt=24, pr=60, pb=32, pl=60), cols))
+
+    # ── 6. FAQ from the source page ───────────────────────────────────────────
+    sections += _faq_section(prod)
 
     return sections
 
@@ -1499,6 +1553,8 @@ def _clarity_product(prod, banner_url, stock_url, pc, contact_url="", cta_button
         sections.append(_section(_sec("#F8FAFC", pt=40, pb=40, pr=80, pl=80),
                                  [_column(100, [_image(banner_url, name, 400, fit="contain")])]))
 
+    sections += _specs_section(prod, pc, pt=36)
+
     # ── 3. Description — max-width constrained centered block ─────────────────
     if desc:
         sections.append(_section(_sec("#FFFFFF", pt=56, pr=80, pb=48, pl=80), [
@@ -1567,6 +1623,8 @@ def _clarity_product(prod, banner_url, stock_url, pc, contact_url="", cta_button
                 ),
             ])
         ]))
+
+    sections += _faq_section(prod, pad_h=80)
 
     # ── 7. CTA band — only rendered when contact_url and button text exist ─────
     if contact_url and cta_button_text:
@@ -2092,6 +2150,8 @@ def _momentum_product(prod, banner_url, stock_url, pc, contact_url="", cta_butto
         [text_col, img_col]
     ))
  
+    sections += _specs_section(prod, pc, pt=36)
+
     # ── 2. Description — white, full-width ────────────────────────────────────
     if desc:
         sections.append(_section(_sec("#FFFFFF", pt=48, pr=60, pb=40, pl=60), [
@@ -2187,6 +2247,8 @@ def _momentum_product(prod, banner_url, stock_url, pc, contact_url="", cta_butto
             ])
         ]))
  
+    sections += _faq_section(prod)
+
     # ── 6. CTA band — new, was entirely missing in original ───────────────────
     sections.append(_section(_sec(dark, pt=44, pr=60, pb=52, pl=60), [
         _column(100, [

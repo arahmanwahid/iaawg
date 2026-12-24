@@ -9,7 +9,7 @@ ATURAN PENTING:
 3. Output HARUS selalu berupa valid JSON string dengan format yang diminta, tanpa markdown triple backticks (```json) di awal maupun akhir.
 4. Untuk field berupa teks panjang (seperti description, about_summary, why_choose), tulis dengan substansial — minimal 2 paragraf penuh, bukan 1-2 kalimat saja. Kalau data referensi terlalu tipis untuk itu, tulis lebih pendek; jangan mengisi dengan kalimat umum yang bisa berlaku untuk brand mana pun.
 5. FRAMING KONTEN: Konten informatif (deskripsi, fitur, solusi) ditulis dari sudut pandang brand — brand adalah subjeknya. Untuk CTA dan ajakan bertindak: jadikan brand sebagai SOLUSI yang ditawarkan, bukan pihak yang dihubungi. DILARANG: "bersama [Brand]", "Hubungi [Brand]", "Tim ahli [Brand] siap..." — karena mengimplikasikan pengunjung bisa menghubungi brand secara langsung.
-6. FAKTA HANYA DARI DATA REFERENSI. Jangan menulis jumlah atau nama pelanggan, angka performa, penghargaan, sertifikasi, kepatuhan regulasi, garansi, harga, layanan lokal, atau klaim "dipercaya oleh" yang tidak tertulis di data referensi.
+6. FAKTA HANYA DARI DATA REFERENSI. Jangan menulis jumlah atau nama pelanggan, angka performa, penghargaan, sertifikasi, kepatuhan regulasi, garansi, harga, layanan lokal, atau klaim "dipercaya oleh" yang tidak tertulis di data referensi. Pembaca tidak tahu ada data referensi: tulis faktanya langsung, tanpa "data referensi", "yang disebutkan", atau "yang tercantum". Hal yang tidak ada di sana cukup tidak ditulis, jangan dijelaskan bahwa informasinya tidak ada.
 7. Teks di dalam format JSON adalah petunjuk isi, bukan kalimat untuk disalin. Tulis setiap judul dan kalimat dari produk dan masalah spesifik brand ini, sehingga tidak bisa dipakai untuk brand lain hanya dengan mengganti namanya.
 """
 
@@ -188,7 +188,7 @@ Output JSON format wajib seperti ini (hanya satu produk, tanpa list):
   "category": "Kategori produk ini dalam 1-3 kata (contoh: Router, Access Point, Mesh WiFi, Firewall, Switch, Cloud Backup). Ekstrak dari konteks halaman — JANGAN mengarang jika tidak ada petunjuknya, gunakan 'Produk' sebagai fallback.",
   "tagline": "Kalimat tagline singkat yang kuat dan mudah diingat (maks 10 kata)",
   "key_specs": [
-    "Spesifikasi teknis paling menonjol 1 (maks 5 kata, contoh: '5G NR Cat 19', 'Wi-Fi 7', 'Dual SIM')",
+    "Spesifikasi atau kemampuan paling menonjol 1 (maks 5 kata): utamakan angka, standar, kompatibilitas, atau model penerapan yang tertulis di data referensi; jangan mengulang nama atau kategori produk",
     "Spesifikasi teknis paling menonjol 2",
     "Spesifikasi teknis paling menonjol 3",
     "Spesifikasi teknis paling menonjol 4 (opsional)"
@@ -206,8 +206,15 @@ Output JSON format wajib seperti ini (hanya satu produk, tanpa list):
   ],
   "why_choose": "Paragraf yang menjelaskan diferensiasi produk ini dibanding solusi lain di pasar. Fokus pada keunggulan kompetitif yang nyata dan relevan bagi pengambil keputusan IT.",
   "target_user": "Deskripsi spesifik siapa pengguna ideal produk ini: jabatan, ukuran perusahaan, atau industri",
+  "faq": [
+    {{
+      "question": "Pertanyaan yang wajar diajukan calon pembeli tentang produk ini: kompatibilitas, cara penerapan, pilihan edisi, batasan, atau dukungan",
+      "answer": "Jawaban langsung dalam 1-3 kalimat, seluruhnya dari data referensi"
+    }}
+  ],
   "seo_keywords": ["keyword1", "keyword2", "keyword3"]
 }}
+Catatan untuk faq: tulis 3 sampai 5 pertanyaan yang jawabannya TERTULIS di data referensi dan belum dijelaskan di field lain. Kalau jawabannya tidak cukup, isi faq dengan []. Jangan membuat pertanyaan tentang harga, garansi, atau layanan di Indonesia kecuali jawabannya tertulis di data referensi.
 """
 
 # =============================================================================
@@ -237,7 +244,7 @@ Output JSON format wajib seperti ini (hanya satu produk, tanpa list):
   "category": "Kategori produk ini dalam 1-3 kata (contoh: Router, Access Point, Mesh WiFi, Firewall, Switch, Cloud Backup). Ekstrak dari konteks halaman — JANGAN mengarang jika tidak ada petunjuknya, gunakan 'Produk' sebagai fallback.",
   "tagline": "Kalimat tagline singkat yang kuat dan mudah diingat (maks 10 kata)",
   "key_specs": [
-    "Spesifikasi teknis paling menonjol 1 (maks 5 kata, contoh: '5G NR Cat 19', 'Wi-Fi 7', 'Dual SIM')",
+    "Spesifikasi atau kemampuan paling menonjol 1 (maks 5 kata): utamakan angka, standar, kompatibilitas, atau model penerapan yang tertulis di data referensi; jangan mengulang nama atau kategori produk",
     "Spesifikasi teknis paling menonjol 2",
     "Spesifikasi teknis paling menonjol 3",
     "Spesifikasi teknis paling menonjol 4 (opsional)"

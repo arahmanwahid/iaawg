@@ -39,6 +39,11 @@ from wordpress.elementor_builder import (
 )
 from wordpress.smartslider_deploy import orchestrate_slider_deploy, promo_fits_brand
 
+# Source text per LLM call. Brand pages measured on 2026-12-24 have 1,500 to 22,000
+# characters without the cookie banner; the old limit of 6,000 cut off the details and FAQ
+# further down. The Groq fallback (free tier) still accepts a prompt of this size.
+MAX_SOURCE_CHARS = 15000
+
 # Provider names supported by the failover engine (used for JSON-parse retry)
 _ALL_PROVIDERS = ["openai", "groq"]
 
@@ -382,7 +387,7 @@ async def run_pipeline(
 
             for index, page in enumerate(static_pages):
                 print(f"    -> Memproses halaman: {page.upper()}...")
-                formatted_prompt = PAGE_PROMPTS[page].format(raw_data=cleaned_text[:6000], brand_name=brand_display)
+                formatted_prompt = PAGE_PROMPTS[page].format(raw_data=cleaned_text[:MAX_SOURCE_CHARS], brand_name=brand_display)
 
                 page_data, p_tokens, c_tokens = await asyncio.to_thread(
                     _generate_with_json_retry,
@@ -443,7 +448,7 @@ async def run_pipeline(
 
                     # ← Catalog Mode menggunakan prompt ringkas
                     prompt_prod = _with_used_taglines(
-                        PRODUCT_CATALOG_PROMPT.format(raw_data=prod_cleaned[:6000]), generated_products_data)
+                        PRODUCT_CATALOG_PROMPT.format(raw_data=prod_cleaned[:MAX_SOURCE_CHARS]), generated_products_data)
                     prod_data, p_t, c_t = await asyncio.to_thread(
                         _generate_with_json_retry,
                         prompt=prompt_prod,
@@ -522,7 +527,7 @@ async def run_pipeline(
                     continue
 
                 prompt_prod = _with_used_taglines(
-                    PRODUCT_INDIVIDUAL_PROMPT.format(raw_data=prod_cleaned[:6000]), generated_products_data)
+                    PRODUCT_INDIVIDUAL_PROMPT.format(raw_data=prod_cleaned[:MAX_SOURCE_CHARS]), generated_products_data)
                 prod_data, p_t, c_t = await asyncio.to_thread(
                     _generate_with_json_retry,
                     prompt=prompt_prod,
@@ -576,7 +581,7 @@ async def run_pipeline(
             # Mode lama: generate halaman "produk" dari homepage
             print("\n[*] Menghasilkan konten halaman produk (induk) dari homepage...")
             prompt_produk = PAGE_PROMPTS["produk"].format(
-                raw_data=cleaned_text[:6000],
+                raw_data=cleaned_text[:MAX_SOURCE_CHARS],
                 brand_name=brand_display,
                 max_products=max_products,
             )

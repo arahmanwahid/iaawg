@@ -43,7 +43,13 @@ below are worth making for the reader, but are not a promised fix for indexing.
   dipercaya oleh" on 25, "Proteksi Data Kritis" on 27 (15 of the 33 not in Google, 10 of the
   46 in Google; a weak hint, one of about 40 comparisons).
 - Product pages are thin: `key_specs` is generated but no product template shows it, and the
-  source text is cut at 6,000 characters (Aryaka's homepage has 24,500).
+  source text is cut at 6,000 characters.
+- **Cookie text instead of product text** (found while building part 3). On sites with a
+  Cookiebot banner, the first 15,000 to 20,000 characters of the scraped page are cookie
+  descriptions, so nothing about the product was left within 6,000. Aryaka's pages were
+  written from little more than the page title, also in every pilot run so far. Two live
+  product pages are about cookies: `aryaka` /solusi/cookie-consent-solution/ and `horizon3`
+  /solusi/cookie-management/ (both still live and in the menu on 2026-12-24).
 - No buying information: warranty on 1 site, regulations on 3, FAQ on 18.
 - No SEO title or meta description: 88 of 91 home titles are "Beranda - ...". The base
   tagline "STP iLogo Indonesia" is on 80 sites and goes into the JSON-LD; the base "Sample
@@ -66,7 +72,12 @@ not merged):
   Industri & Bisnis" 10 to 0, five-word runs shared with another brand 2.2% to 1.4%, no
   number that is not in the source in either. The Solusi page is 15% shorter (257 words
   instead of 304), with about the same number of solutions.
-- [ ] 3. Product pages: show `key_specs`, raise the source limit, FAQ only from the source
+- [x] 3. Product pages: `key_specs` in a row under the hero, a FAQ section only when the
+  source has the answers, source limit 6,000 to 15,000 characters, and the cookie banner
+  removed from the source text (blog pipeline too). Five real products, old against new:
+  Aryaka Unified SASE 324 to 749 words, Teltonika RUTX50 223 to 438, Redis Cloud 505 to 663;
+  the new text has no number that is missing from the source except "6 benua", written
+  "six" there.
 - [ ] 4. SEO title, meta description and tagline; remove the base's Sample Page
 - [ ] 5. Full pilot run (three pilots) against c16
 
