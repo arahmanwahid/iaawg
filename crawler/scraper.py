@@ -12,6 +12,37 @@ from visual.brand_assets import collect_page_assets
 _IE_CONDITIONAL_MARKER = re.compile(r"<!\[(if\b[^\]]*|endif)\](?:--)?>", re.IGNORECASE)
 
 
+# Containers of cookie-consent tools. Their text sits at the top of the page and can be
+# long: Cookiebot's list of cookies is 15,000 to 20,000 characters on aryaka.com and
+# teltonika-networks.com, so the part of the page sent to the LLM held no product text.
+_CONSENT_SELECTOR = ", ".join([
+    "[id^=CybotCookiebot]", "#CookiebotWidget",                      # Cookiebot
+    "#onetrust-consent-sdk", "#onetrust-banner-sdk", "#ot-sdk-cookie-policy",  # OneTrust
+    "#usercentrics-root", "#usercentrics-cmp-ui",                    # Usercentrics
+    ".cky-consent-container", ".cky-modal", ".cky-overlay",          # CookieYes
+    "#cookie-law-info-bar", "#cliSettingsPopup", "#cookie-notice",                        # WordPress plugins
+    "#cmplz-cookiebanner-container", "#moove_gdpr_cookie_info_bar", "#moove_gdpr_cookie_modal",
+    "#truste-consent-track", "#consent_blackbar", ".truste_overlay", ".truste_box_overlay",  # TrustArc
+    "#didomi-host", "#iubenda-cs-banner", ".osano-cm-window", "#qc-cmp2-container",
+    "#hs-eu-cookie-confirmation", "#cookiescript_injected", "#transcend-consent-manager",
+])
+_CONSENT_NAME = re.compile(r"cookie|consent|gdpr", re.IGNORECASE)
+
+
+def _remove_consent_banners(soup) -> None:
+    """
+    Removes the containers above, plus any dialog whose own id, class or label names
+    cookies or consent. Other elements with such a class are kept: some sites put
+    "cookie-..." on <body> itself.
+    """
+    dialogs = [el for el in soup.select("[role=dialog], [role=alertdialog], [aria-modal=true]")
+               if _CONSENT_NAME.search(" ".join([el.get("id") or "", " ".join(el.get("class") or []),
+                                                 el.get("aria-label") or ""]))]
+    for element in soup.select(_CONSENT_SELECTOR) + dialogs:
+        if element.name not in ("html", "body", "main"):
+            element.extract()
+
+
 def _neutralize_ie_conditionals(html: str) -> str:
     return _IE_CONDITIONAL_MARKER.sub(r"<!--[\1]-->", html)
 
@@ -163,6 +194,7 @@ class ContentExtractor:
         # Hapus elemen yang mengganggu ekstraksi informasi esensial
         for element in soup(["script", "style", "nav", "footer", "header", "noscript"]):
             element.extract()
+        _remove_consent_banners(soup)
 
         # Ambil teks dan rapikan whitespace
         text = soup.get_text(separator="\n")
@@ -187,6 +219,7 @@ class ContentExtractor:
             # Hapus tag script dan style agar tidak ikut masuk ke teks
             for script_or_style in soup(["script", "style", "noscript"]):
                 script_or_style.extract()
+            _remove_consent_banners(soup)
 
             # Ambil teks bersih
             text = soup.get_text(separator="\n")
