@@ -25,7 +25,8 @@ Output JSON format wajib seperti ini:
   "hero_headline": "Headline banner utama yang kuat (maks 10 kata), WAJIB diawali '{brand_name} Indonesia:' lalu manfaat utamanya. Contoh: '{brand_name} Indonesia: Jaringan Aman untuk Bisnis Modern'",
   "hero_subheadline": "Sub-headline yang menjelaskan proposisi nilai utama brand secara ringkas dan persuasif (1-2 kalimat)",
   "cta_button_text": "Teks tombol menuju halaman Kontak, maks 4 kata: ajakan konsultasi atau demo (contoh: 'Konsultasi Sekarang', 'Jadwalkan Demo'), BUKAN 'Jelajahi' atau 'Pelajari'",
-  "about_summary": "Paragraf profil brand: siapa mereka, masalah apa yang diselesaikan, produk atau teknologi apa yang dipakai, dan apa pembedanya menurut data referensi. Tulis dalam 2 sampai 3 paragraf penuh dan natural, bukan poin-poin. Subjeknya {brand_name}. Kalimat terakhir menyebut PT iLogo Infralogy Indonesia sebagai pihak yang membantu perusahaan di Indonesia memakai solusi {brand_name}, dikaitkan dengan satu kebutuhan spesifik dari data referensi; jangan menjanjikan layanan tertentu.",
+  "about_summary": "Paragraf profil brand: siapa mereka, masalah apa yang diselesaikan, produk atau teknologi apa yang dipakai, dan apa pembedanya menurut data referensi. Tulis dalam 2 sampai 3 paragraf penuh dan natural, bukan poin-poin. WAJIB: sertakan frasa '{brand_name} Indonesia' secara natural minimal satu kali di dalam teks ini.",
+  "about_indonesia": "Satu kalimat lengkap (12-25 kata) dengan subjek '{brand_name} Indonesia' (persis) yang cocok sebagai kalimat terakhir about_summary: satu manfaat bagi pengguna yang belum disebut di sana, tanpa angka, prestasi, atau nama pelanggan",
   "value_propositions": [
     {{
       "icon_label": "Kata kunci ikon (contoh: Security, Speed, Support)",
@@ -150,9 +151,9 @@ Data Referensi Brand:
 
 Output JSON format wajib seperti ini:
 {{
-  "title": "Judul H1 halaman kontak (maks 7 kata): ajakan konsultasi yang menyebut {brand_name} atau kebutuhan utama yang diselesaikannya",
-  "headline": "Sub-judul persuasif 1 kalimat seputar manfaat berkonsultasi terkait solusi {brand_name} yang spesifik (maks 12 kata, gunakan nama brand secara natural)",
-  "cta_text": "Paragraf ajakan 1-2 kalimat seputar konsultasi solusi {brand_name} — sebut hal konkret yang bisa ditanyakan (diambil dari data referensi), dan gunakan 'tim iLogo' atau 'kami' sebagai pihak kontak (sebut 'tim iLogo' satu kali), bukan nama brand. SALAH: 'Konsultasikan langsung dengan {brand_name}...'",
+  "title": "Judul H1 halaman kontak (maks 7 kata): ajakan konsultasi yang menyebut {brand_name} atau kebutuhan utama yang diselesaikannya. SALAH: '... bersama {brand_name}'",
+  "headline": "Sub-judul persuasif 1 kalimat seputar manfaat berkonsultasi terkait solusi {brand_name} yang spesifik (maks 12 kata, gunakan nama brand secara natural). SALAH: '... bersama {brand_name}'",
+  "cta_text": "Paragraf ajakan 1-2 kalimat seputar konsultasi solusi {brand_name} — sebut hal konkret yang bisa ditanyakan (diambil dari data referensi), dan gunakan 'kami' sebagai pihak kontak, bukan nama brand. SALAH: 'Konsultasikan langsung dengan {brand_name}...'",
   "seo_title": "Judul halaman ini untuk hasil pencarian Google (30-60 karakter): konsultasi solusi {brand_name} Indonesia dan kebutuhan utamanya. SALAH: 'Hubungi {brand_name} ...'",
   "meta_description": "Ringkasan halaman ini untuk hasil pencarian Google, 1-2 kalimat, 110-155 karakter: kebutuhan apa yang bisa dikonsultasikan. SALAH: 'Hubungi {brand_name} ...'"
 }}

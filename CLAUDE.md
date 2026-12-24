@@ -184,7 +184,7 @@ The header nav in all four pages (`/`, `/blog`, `/settings`, `/profiles`) must b
 - Category pages (Catalog Mode) get their SEO title and description from `_category_seo()` in `main.py`, without an LLM call.
 - `PRODUCT_CATALOG_PROMPT` deliberately omits `description/use_cases/why_choose/target_user` to save tokens — catalog cards only render `name/tagline/key_specs/key_features[:3]`.
 - Every CTA button opens the Kontak page, so `cta_button_text` (home and solusi prompts) may only invite to a consultation or demo, never "Jelajahi" or "Pelajari".
-- `about_summary` ends with one sentence that names PT iLogo Infralogy Indonesia as the party that helps companies in Indonesia use the brand's solution; the brand itself stays the subject of the rest.
+- The page texts do not name iLogo: `about_summary` (Home) always has "<Brand> Indonesia" (`_keep_brand_indonesia()` adds the LLM's spare sentence `about_indonesia` when the phrase is missing), and the Kontak text says "kami". iLogo as partner stands in the footer only (user's call, 2026-12-24, after a version that named iLogo in both).
 - CTA copy rules: brand is the subject/solution — never `"Hubungi [Brand]"`, never `"Kami"` as the brand voice. These rules are in `SYSTEM_INSTRUCTION` and enforced by prompt wording in each `PAGE_PROMPTS` entry.
 
 ### Local Preview Engine (`visual/preview_templates.py`)

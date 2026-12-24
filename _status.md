@@ -94,9 +94,13 @@ merged into the local `main` on 2026-12-24):
   WordPress updated itself to 7.2 before c17, so c17 to c19 differ from c16 in that too.
 
 Fixed after the c18 review: buttons that promised a product tour but opened the contact page,
-the Produk intro naming a difference that was none, numbers without their scope, "<Brand>
-Indonesia" speaking as the maker, a hero button that was invisible on a very dark brand color,
-FAQ answers that repeat the page.
+the Produk intro naming a difference that was none, numbers without their scope, a hero button
+that was invisible on a very dark brand color, FAQ answers that repeat the page.
+
+The same review also led to iLogo being named in the Home profile and on Kontak (c19 to c21).
+Taken back on 2026-12-24, the brand position stays as it was: the profile says "<Brand>
+Indonesia" and never names iLogo, Kontak says "kami". The rule that facts come only from the
+source did not change.
 
 **Added before the merge (2026-12-24):**
 

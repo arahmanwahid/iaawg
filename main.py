@@ -126,12 +126,27 @@ def _seo_fields(data: dict, brand_display: str) -> dict:
             "meta_description": " ".join(str(data.get("meta_description") or "").split())}
 
 
+def _keep_brand_indonesia(home: dict, brand_display: str) -> None:
+    """
+    The Home profile (about_summary) always has "<Brand> Indonesia". The LLM leaves the
+    phrase out in about 1 of 10 answers; then its spare sentence `about_indonesia` is added.
+    """
+    phrase = f"{brand_display} Indonesia".lower()
+    spare = str(home.pop("about_indonesia", "") or "").strip()
+    about = str(home.get("about_summary") or "").rstrip()
+    if about and phrase not in about.lower():
+        if phrase in spare.lower():
+            home["about_summary"] = f"{about} {spare}"
+        else:
+            print(f"    [!] Profil Home tidak memuat '{brand_display} Indonesia' — tambahkan lewat Elementor.")
+
+
 def _category_seo(category: str, products: list, brand_display: str) -> dict:
     """seo_title and meta_description of a Catalog Mode category page, from its products."""
     title = category if brand_display.lower() in category.lower() else f"{category} {brand_display}"
     text = f"{title} di Indonesia: "
     names = [p["name"] for p in products if p.get("name")]
-    closing = ". Konsultasi dan demo melalui tim iLogo."
+    closing = ". Konsultasikan kebutuhan Anda bersama kami."
     while len(names) > 1 and len(text + ", ".join(names) + closing) > 155:
         names.pop()
     return {"seo_title": f"{title} Indonesia", "meta_description": text + ", ".join(names) + closing}
@@ -472,6 +487,8 @@ async def run_pipeline(
                     continue
 
                 page_data["_brand_name"]   = brand_display  # used by Elementor footer section
+                if page == "home":
+                    _keep_brand_indonesia(page_data, brand_display)
                 generated_pages_data[page] = page_data
 
                 file_path = os.path.join(output_dir, f"{page}.json")
