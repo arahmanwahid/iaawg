@@ -181,6 +181,7 @@ The header nav in all four pages (`/`, `/blog`, `/settings`, `/profiles`) must b
 - The intro of the `/produk/` page comes from `PRODUK_INDEX_PROMPT` (`_produk_index_intro()` in `main.py`): one short call after the products (name, tagline, specs and the start of the description, so it can name a real difference), with a plain list of product names when every provider fails.
 - Source text per call is cut at `MAX_SOURCE_CHARS` (15,000, `main.py`). `PRODUCT_INDIVIDUAL_PROMPT` also returns `faq`: 3 to 5 questions whose answers are in the source, or `[]`. `product_specs()` and `product_faq()` in `elementor_builder.py` clean both fields for the product page and the local preview; a product without them simply has no such section. `product_faq()` also drops an answer whose every sentence already stands on the page (3 of 4 words in one page sentence).
 - **Numbers keep their context** (`_check_numbers()` in `main.py`, helpers in `content/number_check.py`). After each product is generated, every `key_specs` item and FAQ answer with a number is compared with the source text around that number (`NUMBER_CHECK_PROMPT`) and kept, rewritten or removed; a digit that is not in the source never stays, and neither does a text the LLM gave no verdict on. It runs twice, because one call misses about 3%. What changed is in the product's `_number_check` in `produk.json` (before, after, reason, source excerpt) and in the log (`[Angka]`). Only specs and FAQ are checked, not the description or feature texts.
+- Category pages (Catalog Mode) get their SEO title and description from `_category_seo()` in `main.py`, without an LLM call.
 - `PRODUCT_CATALOG_PROMPT` deliberately omits `description/use_cases/why_choose/target_user` to save tokens — catalog cards only render `name/tagline/key_specs/key_features[:3]`.
 - Every CTA button opens the Kontak page, so `cta_button_text` (home and solusi prompts) may only invite to a consultation or demo, never "Jelajahi" or "Pelajari".
 - `about_summary` ends with one sentence that names PT iLogo Infralogy Indonesia as the party that helps companies in Indonesia use the brand's solution; the brand itself stays the subject of the rest.
@@ -240,7 +241,9 @@ These remove manual edits the operator made on every generated site (compared ag
 
 2. **`_elementor_page_settings` must be a Python dict, not a JSON string.** The httpx client will serialize it. Passing `json.dumps(...)` here would double-encode it.
 
-3. **Append Mode skips local preview generation.** `web.py` checks `if not append_mode:` before calling `generate_local_preview_html()`. The preview file will be stale after an append — this is intentional.
+3. **Append Mode keeps what the site has.** With template "auto" it uses the site's template, saved in `brand.json` by every full deploy (choosing again from the few pages it knows could pick another one). `produk.json` keeps the products of earlier runs and gets the new ones added, because Skip Generation deploys what is in that file. Home and `/produk/` are not deployed again, so only the menu shows the new product.
+
+   **It also skips local preview generation.** `web.py` checks `if not append_mode:` before calling `generate_local_preview_html()`. The preview file will be stale after an append — this is intentional.
 
 4. **`WordPressClient` in `client.py` still reads `settings.*` directly** (not `get_setting()`) in its `__init__` fallback. The explicit constructor args take precedence in multi-tenant deploys, so this only matters for pure `.env` CLI usage.
 

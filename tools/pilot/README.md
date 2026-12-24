@@ -66,5 +66,6 @@ Options (passed to `pilot.py`):
 Each run resets WordPress (database from the snapshot, uploads to the Recycle Bin), runs the
 pipeline, and writes `output/_pilot/runs/<cycle>/<brand>/`: `pipeline.log` (with seconds
 since start), one screenshot and text file per page, and `report.json` with the checks (also
-`broken_links`: links to the site itself that do not answer 200).
+`broken_links`: links to the site itself that do not answer 200; `/index/` always shows 301
+there, because WordPress sends the front page's own address to `/`).
 Splunk runs with the real-browser option because its site blocks headless browsers.

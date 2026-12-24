@@ -9,9 +9,9 @@ on every generated site, and the OpenAI models were moved off models that are sh
 (`gpt-4.1-mini` on 2027-01-14, `gpt-image-1` already on 2026-10-23). Merged into `main` and
 pushed 2026-12-07.
 
-**Next step (2026-12-24):** package 1 is finished on branch `generator-package-1` (next
-section); it waits for the decision to merge it into `main`. The operator is told to
-`git pull` and restart only after that; no plugin update or `pip install` is needed.
+**Next step (2026-12-24):** package 1 (next section) is merged into the local `main` and not
+pushed yet. Push it, then tell the operator to `git pull` and restart; no plugin update or
+`pip install` is needed.
 
 ## Sites in Google vs not (2026-12-24) and package 1
 
@@ -57,8 +57,8 @@ below are worth making for the reader, but are not a promised fix for indexing.
 - Homepages are almost all rebuilt by hand, so the generator's own text lives mainly on the
   product and solution pages.
 
-**Package 1** (branch `generator-package-1`, one commit per part, tested on the local pilot,
-not merged):
+**Package 1** (branch `generator-package-1`, one commit per part, tested on the local pilot;
+merged into the local `main` on 2026-12-24):
 
 - [x] 1. Security Audit slide only for network and security brands (blocks the update to the
   operator). The home prompt returns `brand_field`; no extra LLM call. Tested with the real
@@ -89,8 +89,8 @@ not merged):
   by the generator has a title (41 to 57 characters) and one description, the tagline names
   the brand and the Sample Page is gone. Product pages against c14: Aryaka 428-521 to 701-727
   words, Splunk 509-614 to 602-679, Redis 481-554 to 519-640; Home is 11 to 18% shorter on
-  Redis and Splunk. Cost US$0.004 to 0.005 per site (c16: 0.003). Catalog Mode, Append Mode
-  and output from before package 1 were tested with a fake WordPress client only. The pilot's
+  Redis and Splunk. Cost US$0.004 to 0.005 per site (c16: 0.003). Output from before
+  package 1 was tested with a fake WordPress client only. The pilot's
   WordPress updated itself to 7.2 before c17, so c17 to c19 differ from c16 in that too.
 
 Fixed after the c18 review: buttons that promised a product tour but opened the contact page,
@@ -103,16 +103,32 @@ FAQ answers that repeat the page.
 - [x] 6. Numbers in specs and FAQ keep the context of the source (c19 had "Latensi di bawah
   30 ms" for Aryaka SD-WAN; the source says that for over 95% of the world's business
   population). Every text with a number is compared with the source around it, twice, and
-  kept, rewritten or removed. Labelled test on five real product pages, 40 texts, 12 runs
-  each: all 216 wrong ones changed or removed (one round alone: 210), and all rewrites that
-  were read (108, from 6 more runs) match the source. About a third of the correct texts is
-  reworded too, without a change of meaning. The Groq fallback is weaker (one round: 14 of
-  18), so read the specs when the log shows that Groq wrote a product. Numbers in the
+  kept, rewritten or removed; a digit that is not in the source never stays. Labelled test
+  on real product pages, final version, 10 runs: all 190 wrong texts changed or removed (an
+  earlier version with one round missed 6 of 216). It also rewords about a third of the
+  correct texts, without making them wrong but sometimes narrower or stiffer ("40+ PoP
+  global untuk traffic tanpa ANAP"); a milder prompt reworded fewer and missed 3 of 190, so
+  the strict one stays. In the c20 runs all 25 texts with a number were compared by hand
+  with a fresh copy of the source page: all match. The Groq fallback is weaker (one round:
+  14 of 18), so read the specs when the log shows that Groq wrote a product. Numbers in the
   description and the feature list are not checked.
-- [ ] 7. Catalog Mode and Append Mode on the real pilot WordPress
+- [x] 7. Catalog Mode and Append Mode on the real pilot WordPress (c20, final code):
+  - Append Mode (Redis, two products first, then one appended): one new page under /produk/,
+    one new menu item, no existing page, menu item, template or tagline changed.
+  - Catalog Mode (Aryaka, two categories, one with "&" in its name): overview and category
+    pages live, links from Home and the menu all answer.
+  - Normal mode (Splunk, three products) with the same code; every automatic check is 0 in
+    all four runs, US$0.002 (append) to 0.006 per run.
+  - Found and fixed: Append Mode with template "auto" could pick another template than the
+    site has (6 of 19 past pilot outputs), so the template is now saved in `brand.json`;
+    Append Mode overwrote `produk.json` with only the new product, so a later Skip
+    Generation would have dropped the others; category pages had no SEO title or description.
 
 Known and left as is (seen in the review, older than package 1 or small):
 
+- The cards on the /produk/ page have no link, in both modes; visitors open a product or
+  category from the menu or from Home. After Append Mode, Home and /produk/ do not show the
+  new product (those pages are not deployed again); only the menu does.
 - Clarity product pages have one contact button, at the very bottom.
 - Product cards touch each other; three products leave an empty fourth cell on Produk.
 - "Implementasi & Industri" is a fixed heading on the momentum Solusi page.
