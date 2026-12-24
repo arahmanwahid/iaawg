@@ -33,7 +33,19 @@ TEMPLATE_IMAGE_SLOTS = ("slide-1.jpg", "slide-2.jpg", "slide-3.jpg")
 # base site the subdomains are cloned from) and the operator adds it to the home slider by
 # hand (10 of 10 newest sites, 2026-12-07). When the file is there, it becomes the last
 # slide; when it is not (a fresh WordPress), the slider keeps the brand images.
+# It offers a security audit, so it goes only on sites of network and security brands
+# (stakeholder decision, 2026-12-08: not on a drone brand, for example).
 PROMO_SLIDE_FILE = "Security-Audit_ilogo"
+PROMO_BRAND_FIELDS = ("network", "security")
+
+
+def promo_fits_brand(home_data: dict) -> bool:
+    """
+    True when the home prompt put the brand in network or security (`brand_field`).
+    A missing or unknown value (JSON from before this field) means no promo: a missing
+    slide is easy to add by hand, a wrong one is what operators had to remove.
+    """
+    return str((home_data or {}).get("brand_field") or "").strip().lower() in PROMO_BRAND_FIELDS
 
 
 async def fetch_promo_slide(wp_client) -> bytes:
@@ -185,6 +197,7 @@ async def orchestrate_slider_deploy(
     wp_client,
     brand: str,
     visual_dir: str,
+    with_promo: bool = False,
 ) -> str:
     """
     High-level orchestrator — dipanggil dari main.py Phase 3.
@@ -192,8 +205,9 @@ async def orchestrate_slider_deploy(
     Mapping slot → aset iAAWG (lihat percakapan desain):
       slide-1.jpg → banner AI home
       slide-2.jpg → banner AI solusi
-      slide-3.jpg → banner AI produk, or the iLogo promo (PROMO_SLIDE_FILE) when the
-                    site's media library has it
+      slide-3.jpg → banner AI produk, or the iLogo promo (PROMO_SLIDE_FILE) when
+                    `with_promo` is on (promo_fits_brand) and the site's media library
+                    has it
 
     Slot yang tidak punya file lokal fallback ke gambar dummy template
     (aman — slider tetap render, tidak blank).
@@ -220,7 +234,7 @@ async def orchestrate_slider_deploy(
         else:
             print(f"    [!] Slot {slot} tidak ada aset — pakai dummy template")
 
-    promo = await fetch_promo_slide(wp_client)
+    promo = await fetch_promo_slide(wp_client) if with_promo else b""
     if promo:
         replacements[TEMPLATE_IMAGE_SLOTS[-1]] = promo
         print(f"    [✓] Slot {TEMPLATE_IMAGE_SLOTS[-1]} ← promo iLogo ({PROMO_SLIDE_FILE})")

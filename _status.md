@@ -54,8 +54,12 @@ below are worth making for the reader, but are not a promised fix for indexing.
 **Package 1** (branch `generator-package-1`, one commit per part, tested on the local pilot,
 not merged):
 
-- [ ] 1. Security Audit slide only for network and security brands (blocks the update to the
-  operator)
+- [x] 1. Security Audit slide only for network and security brands (blocks the update to the
+  operator). The home prompt returns `brand_field`; no extra LLM call. Tested with the real
+  prompt on 38 brands: right on all 30 with a clear field (16 network or security, 14 other);
+  of 8 borderline ones Akamai and Sumo Logic get the slide, Veeam, Commvault, Elastic,
+  Keysight, VIGI and Tapo do not. Old output without the field gets no slide. Not run on a
+  WordPress yet (part 5).
 - [ ] 2. Prompts: remove the examples that get copied
 - [ ] 3. Product pages: show `key_specs`, raise the source limit, FAQ only from the source
 - [ ] 4. SEO title, meta description and tagline; remove the base's Sample Page
@@ -92,7 +96,7 @@ Hand edits found on the live sites, and what happens with each:
 |---|---|---|
 | Menu order Beranda, Produk, Solusi, Blog, Kontak (generator: Solusi before Produk) | 10 of 10 | Changed in cycle c8 |
 | Brand logo in the footer instead of the "<Brand> Indonesia" text; white footer behind dark logos | 10 of 10 | Changed in cycle c9: with a logo the footer shows it on white (dark bottom bar kept); without one it stays navy with the brand name as text |
-| iLogo promo slide `Security-Audit_ilogo.jpg` in the home slider (the file is already in each site's media library, inherited from the base) | 10 of 10 | Changed in cycle c10: the last slide when the file is in the media library; a fresh WordPress keeps the brand images |
+| iLogo promo slide `Security-Audit_ilogo.jpg` in the home slider (the file is already in each site's media library, inherited from the base) | 10 of 10 | Changed in cycle c10: the last slide when the file is in the media library (since package 1 only for network and security brands); a fresh WordPress keeps the brand images |
 | Slides shown whole ("blurfit": the image with a blurred copy filling the sides); the generator's template used "fill", which cropped the promo's text lines and Aryaka's wordmark | 10 of 10 | Changed in cycle c11 |
 | Menu text 18 to 20 px (generator: 14 px) | 5 of 5 checked | Changed in cycle c13: 18 px |
 | Industry pages (Financial Services, Retail, Telco, ...) as a dropdown under Solusi | 2 of 5 checked (Redis, Confluent) | Open: depends on which URLs the operator enters; not automated |

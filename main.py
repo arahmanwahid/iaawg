@@ -37,7 +37,7 @@ from wordpress.elementor_builder import (
     build_catalog_overview,        # ← Catalog Mode
     build_catalog_category_page,   # ← Catalog Mode
 )
-from wordpress.smartslider_deploy import orchestrate_slider_deploy
+from wordpress.smartslider_deploy import orchestrate_slider_deploy, promo_fits_brand
 
 # Provider names supported by the failover engine (used for JSON-parse retry)
 _ALL_PROVIDERS = ["openai", "groq"]
@@ -1022,11 +1022,16 @@ async def run_pipeline(
             "assets", "sliders", "hero-template.ss3"
         )
         if os.path.isfile(ss3_template_path):
+            home_data  = generated_pages_data.get("home", {})
+            with_promo = promo_fits_brand(home_data)
+            print(f"[SmartSlider] Bidang brand: {home_data.get('brand_field') or 'tidak diketahui'} — "
+                  f"slide promo Security Audit {'dipasang' if with_promo else 'tidak dipasang'}.")
             hero_slider_shortcode = await orchestrate_slider_deploy(
                 template_path=ss3_template_path,
                 wp_client=wp_client,
                 brand=brand,
                 visual_dir=visual_dir,
+                with_promo=with_promo,
             )
         else:
             print(f"[SmartSlider] Template tidak ditemukan: {ss3_template_path} — dilewati.")

@@ -43,7 +43,8 @@ Output JSON format wajib seperti ini:
   ],
   "why_intro": "1 kalimat pengantar untuk section 'Mengapa {brand_name} Indonesia?' yang merangkum ketiga keunggulan di atas. Harus berbeda dari closing_statement.",
   "closing_statement": "Kalimat penutup 1-2 kalimat menggunakan nama brand secara eksplisit (hindari 'Kami' yang ambigu). BENAR: 'Dengan [Brand], bisnis Anda siap menghadapi tantangan ini. Jadwalkan demo sekarang.' SALAH: 'Kami siap mendampingi Anda.' / 'Konsultasikan bersama [Brand].'",
-  "seo_keywords": ["Wajib sertakan kombinasi nama brand diikuti kata Indonesia, contoh: '{brand_name} Indonesia'", "keyword2", "keyword3", "keyword4"]
+  "seo_keywords": ["Wajib sertakan kombinasi nama brand diikuti kata Indonesia, contoh: '{brand_name} Indonesia'", "keyword2", "keyword3", "keyword4"],
+  "brand_field": "Bidang utama brand, tulis SATU kata saja: 'network' (jaringan komputer: switch, router, WiFi, SD-WAN, monitoring jaringan), 'security' (keamanan siber: firewall, endpoint, identitas, deteksi ancaman, uji penetrasi), atau 'lainnya' (bidang selain itu: drone, CCTV, storage, server, memori, database, software desain, otomasi industri, dan sebagainya). Nilai dari produk utamanya, bukan dari fitur keamanan yang hanya disebut sebagai pelengkap."
 }}
 """,
 
