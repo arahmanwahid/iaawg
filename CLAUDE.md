@@ -136,7 +136,7 @@ Every Elementor node is built from four low-level primitives:
 
 Higher-level helpers wrap `_widget`: `_heading()`, `_text()`, `_button()`, `_image()`, `_spacer()`, `_divider()`, `_icon_widget()`. Use these instead of calling `_widget` directly.
 
-Color manipulation uses `_darken(hex, pct)` and `_lighten(hex, pct)` — used for generating tinted variants from `primary_color`.
+Color manipulation uses `_darken(hex, pct)` and `_lighten(hex, pct)` — used for generating tinted variants from `primary_color`. The main button on a dark (momentum) hero takes its colors from `_button_colors_on(dark, pc)`: white when the brand color is too dark to stand out (contrast under 1.4).
 
 Each public builder function (`build_home`, `build_solusi`, `build_product_page`, etc.) returns a `str` — the JSON-serialized Elementor data ready for the `_elementor_data` meta field.
 
@@ -177,9 +177,11 @@ The header nav in all four pages (`/`, `/blog`, `/settings`, `/profiles`) must b
 - All prompts output **raw JSON only** — no markdown triple-backtick fences. The system instruction explicitly forbids them. Parser will fail if fences are present.
 - Prompts use `{raw_data}`, `{brand_name}`, `{max_products}` as `str.format()` placeholders.
 - **No copyable example sentences.** Describe what a field must contain instead of giving a sample sentence: samples ended up word for word on the live sites ("Solusi Industri & Bisnis" on 55 of 91, "Berikut adalah produk-produk unggulan dari ..." on 62). `SYSTEM_INSTRUCTION` rules 6 and 7 allow only facts from the source and forbid copying the format's descriptions. Wrong examples ("SALAH: ...") are fine, they were not copied.
-- The intro of the `/produk/` page comes from `PRODUK_INDEX_PROMPT` (`_produk_index_intro()` in `main.py`): one short call after the products, with a plain list of product names when every provider fails.
-- Source text per call is cut at `MAX_SOURCE_CHARS` (15,000, `main.py`). `PRODUCT_INDIVIDUAL_PROMPT` also returns `faq`: 3 to 5 questions whose answers are in the source, or `[]`. `product_specs()` and `product_faq()` in `elementor_builder.py` clean both fields for the product page and the local preview; a product without them simply has no such section. `product_faq()` also drops an answer that repeats a sentence from the rest of the page.
+- The intro of the `/produk/` page comes from `PRODUK_INDEX_PROMPT` (`_produk_index_intro()` in `main.py`): one short call after the products (name, tagline, specs and the start of the description, so it can name a real difference), with a plain list of product names when every provider fails.
+- Source text per call is cut at `MAX_SOURCE_CHARS` (15,000, `main.py`). `PRODUCT_INDIVIDUAL_PROMPT` also returns `faq`: 3 to 5 questions whose answers are in the source, or `[]`. `product_specs()` and `product_faq()` in `elementor_builder.py` clean both fields for the product page and the local preview; a product without them simply has no such section. `product_faq()` also drops an answer whose every sentence already stands on the page (3 of 4 words in one page sentence).
 - `PRODUCT_CATALOG_PROMPT` deliberately omits `description/use_cases/why_choose/target_user` to save tokens — catalog cards only render `name/tagline/key_specs/key_features[:3]`.
+- Every CTA button opens the Kontak page, so `cta_button_text` (home and solusi prompts) may only invite to a consultation or demo, never "Jelajahi" or "Pelajari".
+- `about_summary` ends with one sentence that names PT iLogo Infralogy Indonesia as the party that helps companies in Indonesia use the brand's solution; the brand itself stays the subject of the rest.
 - CTA copy rules: brand is the subject/solution — never `"Hubungi [Brand]"`, never `"Kami"` as the brand voice. These rules are in `SYSTEM_INSTRUCTION` and enforced by prompt wording in each `PAGE_PROMPTS` entry.
 
 ### Local Preview Engine (`visual/preview_templates.py`)

@@ -9,9 +9,9 @@ on every generated site, and the OpenAI models were moved off models that are sh
 (`gpt-4.1-mini` on 2027-01-14, `gpt-image-1` already on 2026-10-23). Merged into `main` and
 pushed 2026-12-07.
 
-**Next step (2026-12-24):** package 1 on branch `generator-package-1` (next section). The
-operator is told to `git pull` and restart only after it is merged; no WordPress plugin update
-is needed so far.
+**Next step (2026-12-24):** package 1 is finished on branch `generator-package-1` (next
+section); it waits for the decision to merge it into `main`. The operator is told to
+`git pull` and restart only after that; no plugin update or `pip install` is needed.
 
 ## Sites in Google vs not (2026-12-24) and package 1
 
@@ -66,8 +66,7 @@ not merged):
   Borderline brands follow their main product line, SIEM counted as security: Splunk,
   Graylog, Akamai, Sumo Logic and Commvault get the slide; ManageEngine, Veeam, Elastic,
   Keysight, VIGI and Tapo do not (Commvault went the other way in one run, so look at the
-  slider for such a brand). Old output without the field gets no slide. Not run on a
-  WordPress yet (part 5).
+  slider for such a brand). Old output without the field gets no slide.
 - [x] 2. Prompts: remove the examples that get copied. Also a rule that facts come only from
   the source, and the fixed `/produk/` intro is now written from the products (one short
   LLM call). Old and new prompts on the same 10 brands (home, solusi, contact): "Solusi
@@ -84,7 +83,30 @@ not merged):
   on the pilot with AIOSEO 5.0.1.1 (the live sites have 5.0.6.2, whose REST schema lists the
   same field for pages). On 11 real brand pages: titles 39 to 55 characters, descriptions 127
   to 156, all naming the brand.
-- [ ] 5. Full pilot run (three pilots) against c16
+- [x] 5. Full pilot runs (Aryaka, Redis, Splunk): c17, a redeploy with fixes (c18), a review of
+  c18 by a reader without context, and a full run after its fixes (c19). In c19 every
+  automatic check is 0, the slide is on Aryaka and Splunk and not on Redis, every page made
+  by the generator has a title (41 to 57 characters) and one description, the tagline names
+  the brand and the Sample Page is gone. Product pages against c14: Aryaka 428-521 to 701-727
+  words, Splunk 509-614 to 602-679, Redis 481-554 to 519-640; Home is 11 to 18% shorter on
+  Redis and Splunk. Cost US$0.004 to 0.005 per site (c16: 0.003). Catalog Mode, Append Mode
+  and output from before package 1 were tested with a fake WordPress client only. The pilot's
+  WordPress updated itself to 7.2 before c17, so c17 to c19 differ from c16 in that too.
+
+Fixed after the c18 review: buttons that promised a product tour but opened the contact page,
+the Produk intro naming a difference that was none, numbers without their scope, "<Brand>
+Indonesia" speaking as the maker, a hero button that was invisible on a very dark brand color,
+FAQ answers that repeat the page.
+
+Known and left as is (seen in the review, older than package 1 or small):
+
+- The LLM still drops the scope of a number now and then (c19: "Latensi di bawah 30 ms" for
+  Aryaka SD-WAN; the source says for over 95% of a group) and writes "yang tercantum" in an
+  FAQ answer. The operator reads the specs row and the FAQ before a site goes live.
+- Clarity product pages have one contact button, at the very bottom.
+- Product cards touch each other; three products leave an empty fourth cell on Produk.
+- "Implementasi & Industri" is a fixed heading on the momentum Solusi page.
+- The contact form's phone field has no style of its own; its button says "Submit" on the pilot.
 
 **Package 2, after the results of pilots C and D:** a form field for what iLogo supplies and
 supports locally, because the LLM cannot know it. The pilots are read 2 and 6 weeks after
