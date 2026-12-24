@@ -126,6 +126,17 @@ def _seo_fields(data: dict, brand_display: str) -> dict:
             "meta_description": " ".join(str(data.get("meta_description") or "").split())}
 
 
+def _saved_site_products(produk_file: str) -> dict:
+    """produk.json of an earlier run, or {} when it is missing, broken, or has no products."""
+    try:
+        with open(produk_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    products = data.get("products_list") if isinstance(data, dict) else None
+    return data if products and all(isinstance(p, dict) for p in products) else {}
+
+
 def _check_numbers(products: list, source: str, provider_chain_str: str) -> None:
     """
     Compare every number in the products' key_specs and FAQ with the source text and
@@ -605,18 +616,30 @@ async def run_pipeline(
                 print(f"    [✓] Berhasil generate produk: {prod_data['name']}")
 
             if generated_products_data:
-                produk_index_data = {
-                    **await asyncio.to_thread(_produk_index_intro, brand_display,
-                                              generated_products_data, llm_provider or "openai"),
-                    "products_list":          generated_products_data,
-                    "seo_keywords":           ["produk", brand.lower()],
-                    "_brand_name":            brand_display,
-                }
-                generated_pages_data["produk"] = produk_index_data
                 produk_file = os.path.join(output_dir, "produk.json")
+                site_products = _saved_site_products(produk_file) if append_mode else {}
+                if site_products:
+                    # Append Mode: the site's other products stay in the file, because Skip
+                    # Generation deploys what is in it. The /produk/ page is not deployed
+                    # again, so its intro stays too.
+                    new_slugs = {p["slug"] for p in generated_products_data}
+                    produk_index_data = {
+                        **site_products,
+                        "products_list": [p for p in site_products["products_list"]
+                                          if p.get("slug") not in new_slugs] + generated_products_data,
+                    }
+                else:
+                    produk_index_data = {
+                        **await asyncio.to_thread(_produk_index_intro, brand_display,
+                                                  generated_products_data, llm_provider or "openai"),
+                        "products_list":          generated_products_data,
+                        "seo_keywords":           ["produk", brand.lower()],
+                        "_brand_name":            brand_display,
+                    }
+                generated_pages_data["produk"] = produk_index_data
                 with open(produk_file, "w", encoding="utf-8") as f:
                     json.dump(produk_index_data, f, indent=4, ensure_ascii=False)
-                print(f"[✓] Halaman induk produk dibuat dari {len(generated_products_data)} produk.")
+                print(f"[✓] Data produk disimpan: {len(produk_index_data['products_list'])} produk.")
             else:
                 print("[!] Tidak ada produk berhasil digenerate dari URL yang diberikan.")
                 generated_pages_data["produk"] = {
