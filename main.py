@@ -126,6 +126,17 @@ def _seo_fields(data: dict, brand_display: str) -> dict:
             "meta_description": " ".join(str(data.get("meta_description") or "").split())}
 
 
+def _category_seo(category: str, products: list, brand_display: str) -> dict:
+    """seo_title and meta_description of a Catalog Mode category page, from its products."""
+    title = category if brand_display.lower() in category.lower() else f"{category} {brand_display}"
+    text = f"{title} di Indonesia: "
+    names = [p["name"] for p in products if p.get("name")]
+    closing = ". Konsultasi dan demo melalui tim iLogo."
+    while len(names) > 1 and len(text + ", ".join(names) + closing) > 155:
+        names.pop()
+    return {"seo_title": f"{title} Indonesia", "meta_description": text + ", ".join(names) + closing}
+
+
 def _saved_site_products(produk_file: str) -> dict:
     """produk.json of an earlier run, or {} when it is missing, broken, or has no products."""
     try:
@@ -1327,7 +1338,8 @@ async def run_pipeline(
                 payload_extra = {"parent": produk_parent_id} if produk_parent_id else {}
                 cat_result = await wp_client.create_page(
                     title=cat_name, content=cat_html, slug=cat_slug,
-                    elementor_json=elementor_json_cat, **payload_extra
+                    elementor_json=elementor_json_cat, **payload_extra,
+                    **_category_seo(cat_name, cat_products, brand_display)
                 )
                 product_links.append({
                     "name": cat_name,

@@ -295,7 +295,7 @@ Output JSON format wajib, satu entri untuk setiap nomor di atas:
 }}
 
 Aturan status:
-- sesuai: pembaca teks itu tidak akan salah paham tentang angkanya. Ini pilihan utama. Detail lain di kutipan yang tidak disebut teks bukan alasan untuk mengubah, begitu juga gaya bahasa, kata hias di sumber, ringkasan ("100 Mbps-1 Gbps" untuk daftar 100, 200, 500 dan 1000), atau penulisan yang setara ("40+" = "over 40" = "lebih dari 40", "hingga" = "up to", "ketersediaan" = "uptime" = "availability"). Nomor versi, nama standar, dan nama produk sesuai selama kutipan memakainya untuk hal yang sama.
+- sesuai: pembaca teks itu tidak akan salah paham tentang angkanya. Ini pilihan utama. Kalau ada beberapa kutipan, cukup satu yang memakai angka itu seperti di teks. Detail lain di kutipan yang tidak disebut teks bukan alasan untuk mengubah, begitu juga gaya bahasa, kata hias di sumber, ringkasan ("100 Mbps-1 Gbps" untuk daftar 100, 200, 500 dan 1000), atau penulisan yang setara ("40+" = "over 40" = "lebih dari 40", "hingga" = "up to", "ketersediaan" = "uptime" = "availability"). Nomor versi, nama standar, dan nama produk sesuai selama kutipan memakainya untuk hal yang sama.
 - tulis_ulang: pembaca akan salah paham, karena angka yang di sumber hanya berlaku untuk satu komponen, paket, fungsi, atau kondisi ditulis seolah berlaku untuk seluruh produk, karena batasnya hilang ("up to", "under"), atau karena teks menambah batas yang tidak ada di sumber ("lebih dari" padahal sumber menyebut jumlah pasti). Ubah sesedikit mungkin: tambahkan bagian yang hilang itu saja, atau hapus angkanya kalau tidak muat.
 - buang: angkanya tidak ada di kutipan, atau kutipan memakainya untuk hal lain.
 
