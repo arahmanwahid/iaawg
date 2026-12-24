@@ -9,8 +9,61 @@ on every generated site, and the OpenAI models were moved off models that are sh
 (`gpt-4.1-mini` on 2027-01-14, `gpt-image-1` already on 2026-10-23). Merged into `main` and
 pushed 2026-12-07.
 
-**Next step:** tell the operator (2026-12-08): `git pull` and restart. No WordPress plugin
-update is needed.
+**Next step (2026-12-24):** package 1 on branch `generator-package-1` (next section). The
+operator is told to `git pull` and restart only after it is merged; no WordPress plugin update
+is needed so far.
+
+## Sites in Google vs not (2026-12-24) and package 1
+
+**Question:** what should the generator do better, judging by the sites Google shows and the
+ones it does not? 46 of the 79 brand sites checked on 2026-12-23 are in Google, 33 are not.
+Method: public pages of every site (REST API, one snapshot on 2026-12-24), a Google `site:`
+search for the sites whose status was not noted yet, and raters who did not know a site's
+status. The snapshot and scripts are kept outside the repo.
+
+**Result: nothing measured on the pages separates the two groups.**
+
+| Measure | In Google | Not in Google |
+|---|---|---|
+| Text quality, blind, max 25 (22 + 22 sites) | 15.7 | 15.5 |
+| Look of the homepage, blind, max 25 (11 + 12 sites) | 15.6 | 15.8 |
+| Homepage text shared word for word with other sites, mean | 11.5% | 10.9% |
+
+Word count, pages, posts, images and internal links are alike too. The samples are small and
+each set had one rater, so a small difference could be missed. What does differ is the crawl
+history: the 11 sites Google had never crawled all got in once their sitemap was submitted;
+of the 30 it had crawled and refused, none has. The refused sites have no page at all in
+Google, so the judgement looks site-wide (inference). Google says improvements can take
+several months to count (developers.google.com/search/updates/core-updates). So the changes
+below are worth making for the reader, but are not a promised fix for indexing.
+
+**Generator weaknesses found** (91 sites, the 79 plus 12 newer ones):
+
+- Prompt examples copied into the output: "Solusi Industri & Bisnis" on 55 sites, "telah
+  dipercaya oleh" on 25, "Proteksi Data Kritis" on 27 (15 of the 33 not in Google, 10 of the
+  46 in Google; a weak hint, one of about 40 comparisons).
+- Product pages are thin: `key_specs` is generated but no product template shows it, and the
+  source text is cut at 6,000 characters (Aryaka's homepage has 24,500).
+- No buying information: warranty on 1 site, regulations on 3, FAQ on 18.
+- No SEO title or meta description: 88 of 91 home titles are "Beranda - ...". The base
+  tagline "STP iLogo Indonesia" is on 80 sites and goes into the JSON-LD; the base "Sample
+  Page" is live on 74. Google documents none of these as a cause of non-indexing.
+- Homepages are almost all rebuilt by hand, so the generator's own text lives mainly on the
+  product and solution pages.
+
+**Package 1** (branch `generator-package-1`, one commit per part, tested on the local pilot,
+not merged):
+
+- [ ] 1. Security Audit slide only for network and security brands (blocks the update to the
+  operator)
+- [ ] 2. Prompts: remove the examples that get copied
+- [ ] 3. Product pages: show `key_specs`, raise the source limit, FAQ only from the source
+- [ ] 4. SEO title, meta description and tagline; remove the base's Sample Page
+- [ ] 5. Full pilot run (three pilots) against c16
+
+**Package 2, after the results of pilots C and D:** a form field for what iLogo supplies and
+supports locally, because the LLM cannot know it. The pilots are read 2 and 6 weeks after
+their changes are live.
 
 ## Live comparison (2026-12-07)
 
