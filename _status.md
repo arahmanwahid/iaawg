@@ -9,9 +9,8 @@ on every generated site, and the OpenAI models were moved off models that are sh
 (`gpt-4.1-mini` on 2027-01-14, `gpt-image-1` already on 2026-10-23). Merged into `main` and
 pushed 2026-12-07.
 
-**Next step (2026-12-24):** package 1 (next section) is merged into the local `main` and not
-pushed yet. Push it, then tell the operator to `git pull` and restart; no plugin update or
-`pip install` is needed.
+**Next step (2026-12-24):** package 1 (next section) is merged into `main` and pushed. Tell the
+operator to `git pull` and restart; no plugin update or `pip install` is needed.
 
 ## Sites in Google vs not (2026-12-24) and package 1
 
@@ -58,7 +57,7 @@ below are worth making for the reader, but are not a promised fix for indexing.
   product and solution pages.
 
 **Package 1** (branch `generator-package-1`, one commit per part, tested on the local pilot;
-merged into the local `main` on 2026-12-24):
+merged into `main` and pushed on 2026-12-24):
 
 - [x] 1. Security Audit slide only for network and security brands (blocks the update to the
   operator). The home prompt returns `brand_field`; no extra LLM call. Tested with the real
