@@ -24,6 +24,27 @@ def _darken(hex_color, pct=0.25):
     )
 
 
+def _contrast(a, b):
+    """WCAG contrast ratio of two hex colors (1 = same, 21 = black on white)."""
+    def lum(h):
+        ch = [c / 255 for c in _hex_to_rgb(h)]
+        ch = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _button_colors_on(dark, pc):
+    """
+    Colors of the main button on a dark hero: the brand color with white text, or white
+    with brand-color text when the brand color is itself so dark that the button
+    disappears (Aryaka's #131949: contrast 1.1).
+    """
+    if _contrast(pc, dark) < 1.4:
+        return {"bg": "#FFFFFF", "text_color": pc}
+    return {"bg": pc, "text_color": "#FFFFFF"}
+
+
 def _lighten(hex_color, pct=0.88):
     r, g, b = _hex_to_rgb(hex_color)
     return "#{:02x}{:02x}{:02x}".format(
@@ -379,13 +400,19 @@ def product_specs(prod) -> list[str]:
 def product_faq(prod) -> list[tuple[str, str]]:
     """
     Up to 5 (question, answer) pairs from the LLM's `faq`, or an empty list when fewer
-    than 2 are usable (also used by the local preview). An answer that repeats a sentence
-    from the rest of the page is left out; the prompt asks for that too, but the LLM does
-    not always follow it.
+    than 2 are usable (also used by the local preview). An answer is left out when every
+    sentence in it already stands on the page, also in slightly other words (3 of 4 words
+    in one page sentence); the prompt asks for that too, but the LLM does not always
+    follow it.
     """
     def sentences(text):
         parts = re.split(r"(?<=[.!?])\s+|\n", text)
-        return {p.strip(" .!?").lower() for p in parts if len(p.strip()) >= 30}
+        words = [{w for w in re.findall(r"[\w-]+", p.lower()) if len(w) > 3} for p in parts]
+        return [w for w in words if len(w) >= 4]
+
+    def repeats(answer):
+        parts = sentences(answer)
+        return bool(parts) and all(any(len(a & b) >= 0.75 * len(a) for b in page) for a in parts)
 
     page = sentences("\n".join(
         [str(prod.get(k) or "") for k in ("tagline", "description", "why_choose", "target_user")]
@@ -393,7 +420,7 @@ def product_faq(prod) -> list[tuple[str, str]]:
     items = [(f["question"].strip(), f["answer"].strip()) for f in prod.get("faq") or []
              if isinstance(f, dict) and isinstance(f.get("question"), str)
              and isinstance(f.get("answer"), str) and f["question"].strip() and f["answer"].strip()]
-    items = [(q, a) for q, a in items if not sentences(a) & page]
+    items = [(q, a) for q, a in items if not repeats(a)]
     return items[:5] if len(items) >= 2 else []
 
 
@@ -1685,7 +1712,7 @@ def _momentum_home(data, banner_url, stock_url, pc, contact_url=""):
         }),
         _spacer(28),
         _button(data.get("cta_button_text", "Jadwalkan Demo Sekarang"),
-                align="left", bg=pc, text_color="#FFFFFF",
+                align="left", **_button_colors_on(dark, pc),
                 size_px=15, pad_v=13, pad_h=30, url=contact_url),
     ])
     img_col = _column(45, [
@@ -2150,8 +2177,7 @@ def _momentum_product(prod, banner_url, stock_url, pc, contact_url="", cta_butto
             color=pc_light, size_px=16
         ),
         _spacer(24),
-        _button(f"{cta_button_text} \u2192", align="left",
-                bg=pc, text_color="#FFFFFF",
+        _button(f"{cta_button_text} \u2192", align="left", **_button_colors_on(dark, pc),
                 size_px=14, pad_v=11, pad_h=24, url=contact_url),
     ])
     img_col = _column(45, [

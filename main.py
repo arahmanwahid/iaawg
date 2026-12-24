@@ -36,6 +36,7 @@ from wordpress.elementor_builder import (
     build_global_footer,
     build_catalog_overview,        # ← Catalog Mode
     build_catalog_category_page,   # ← Catalog Mode
+    product_specs,
 )
 from wordpress.smartslider_deploy import orchestrate_slider_deploy, promo_fits_brand
 
@@ -129,7 +130,10 @@ def _produk_index_intro(brand_display: str, products: list, provider_chain_str: 
     Title and intro of the /produk/ page, written from the products on it (one short
     LLM call). When every provider fails, a plain sentence with the product names.
     """
-    lines = "\n".join(f"- {p.get('name', '')}: {p.get('tagline', '')}" for p in products)
+    lines = "\n".join(
+        f"- {p.get('name', '')}: {p.get('tagline', '')} "
+        f"({'; '.join(product_specs(p))}) {str(p.get('description') or '')[:500]}"
+        for p in products)
     data, _, _ = _generate_with_json_retry(
         prompt=PRODUK_INDEX_PROMPT.format(brand_name=brand_display, products=lines),
         system_instruction=SYSTEM_INSTRUCTION,
